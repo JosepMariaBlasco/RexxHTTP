@@ -20,16 +20,18 @@
 /* macOS specifics handled here (verified against a real install log):        */
 /*   - Paths come from `brew --prefix` (/opt/homebrew on Apple Silicon,       */
 /*     /usr/local on Intel); conf, cgi-bin and docroot derive from it.        */
-/*   - Homebrew's httpd listens on port 8080, not 80, so it runs without root.*/
+/*   - Homebrew's httpd listens on port 8080, not 80, so it runs without      */
+/*   root.                                                                    */
 /*     The smoke test and the success message use :8080 accordingly.          */
 /*   - The cgid/actions modules already ship enabled in the current formula,  */
 /*     so the fragment loads them only inside <IfModule> guards, to avoid a   */
-/*     "module already loaded" error while still covering a build that didn't.*/
+/*     "module already loaded" error while still covering a build that        */
+/*     didn't.                                                                */
 /*   - As on Linux, RexxHTTP.rex is exec'd directly and needs the execute     */
 /*     bit; the package is built on Windows and arrives without it.           */
 /*                                                                            */
 /* Prerequisites the installer checks but does NOT install:                   */
-/*   - ooRexx 5.3.0 r13572 or later (out of scope; from the ooRexx project).  */
+/*   - ooRexx 5.3.0 r13704 or later (out of scope; from the ooRexx project).  */
 /*   - Homebrew itself. If absent, the installer stops with the link rather   */
 /*     than run Homebrew's remote install script unattended.                  */
 /*   - curl (ships with macOS). Used for the smoke test.                      */
@@ -108,7 +110,7 @@
   Say
 
 --------------------------------------------------------------------------------
--- Step 1: Require curl                                                        --
+-- Step 1: Require curl                                                       --
 --------------------------------------------------------------------------------
 
   Say "Checking for curl..."
@@ -120,13 +122,13 @@
   Say "  OK."
 
 --------------------------------------------------------------------------------
--- Step 2: Check ooRexx (installing it is out of scope)                        --
+-- Step 2: Check ooRexx (installing it is out of scope)                       --
 --------------------------------------------------------------------------------
 
   Say "Checking ooRexx..."
   If SysCmd("rexx -v >/dev/null 2>&1") \== 0 Then Do
     Say "  ERROR: ooRexx is not installed or not in PATH."
-    Say "  RexxHTTP needs ooRexx 5.3.0 r13572 or later, from the Open Object Rexx"
+    Say "  RexxHTTP needs ooRexx 5.3.0 r13704 or later, from the Open Object Rexx"
     Say "  project: https://sourceforge.net/projects/oorexx/"
     Return 1
   End
@@ -157,7 +159,7 @@
   extraConf = prefix"/etc/httpd/extra/rexxhttp.conf"
 
 --------------------------------------------------------------------------------
--- Step 4: Stop if the httpd formula is already installed (clean-machine)      --
+-- Step 4: Stop if the httpd formula is already installed (clean-machine)     --
 --------------------------------------------------------------------------------
 
   Say "Checking that Homebrew httpd is NOT already installed..."
@@ -205,7 +207,7 @@
     End
 
 --------------------------------------------------------------------------------
--- Step 6: Install Apache                                                      --
+-- Step 6: Install Apache                                                     --
 --------------------------------------------------------------------------------
 
   Say
@@ -243,7 +245,7 @@
   Say "  OK."
 
 --------------------------------------------------------------------------------
--- Step 8: Write the RexxHTTP Include fragment and reference it              --
+-- Step 8: Write the RexxHTTP Include fragment and reference it               --
 --------------------------------------------------------------------------------
 
   Say "Writing config fragment" extraConf"..."
@@ -273,7 +275,7 @@
   Say "  OK."
 
 --------------------------------------------------------------------------------
--- Step 8b: Set the Listen port when --port asked for a non-default one        --
+-- Step 8b: Set the Listen port when --port asked for a non-default one       --
 --------------------------------------------------------------------------------
 -- Homebrew's httpd.conf carries "Listen 8080". When the user asked for another
 -- port we rewrite that line in place (rather than adding a second Listen, which
@@ -351,7 +353,7 @@
   Say "  OK."
 
 --------------------------------------------------------------------------------
--- Step 11b: Deploy the management directory (self-sufficient uninstall)       --
+-- Step 11b: Deploy the management directory (self-sufficient uninstall)      --
 --------------------------------------------------------------------------------
 -- Copy the six install/ files to a stable location and write a manifest, so
 -- uninstall still exists after the download is deleted. Done before the smoke
@@ -438,14 +440,14 @@
 /******************************************************************************/
 /* Uninstall: remove what the installer put here. By default this is          */
 /* symmetric with the clean-machine install -- it also runs                   */
-/* `brew uninstall httpd`, returning the machine to its pre-install state.     */
-/* With keepApache it retires ONLY RexxHTTP (the Include line, the fragment,   */
-/* the cgi-bin sources, the index rexxlet) and leaves the httpd formula        */
-/* installed and running: the "coexist" path.                                  */
+/* `brew uninstall httpd`, returning the machine to its pre-install state.    */
+/* With keepApache it retires ONLY RexxHTTP (the Include line, the fragment,  */
+/* the cgi-bin sources, the index rexxlet) and leaves the httpd formula       */
+/* installed and running: the "coexist" path.                                 */
 /*                                                                            */
-/* Self-contained: it does its own brew check and prefix read, so it does not  */
-/* depend on the install flow (which would otherwise stop on an httpd that is  */
-/* already present -- exactly the state an uninstall needs).                   */
+/* Self-contained: it does its own brew check and prefix read, so it does not */
+/* depend on the install flow (which would otherwise stop on an httpd that is */
+/* already present -- exactly the state an uninstall needs).                  */
 /******************************************************************************/
 Uninstall: Procedure
   Use Strict Arg assumeYes, keepApache, srcDir, sep, sources
@@ -611,9 +613,9 @@ Uninstall: Procedure
 
 /******************************************************************************/
 /* StripInclude: rewrite httpd.conf without the two lines the installer       */
-/* appended -- the "# RexxHTTP: ..." comment and the "Include ...rexxhttp"     */
-/* line -- and nothing else. Matching is by content, not position, so a        */
-/* hand-edited conf is handled too. Idempotent.                                */
+/* appended -- the "# RexxHTTP: ..." comment and the "Include ...rexxhttp"    */
+/* line -- and nothing else. Matching is by content, not position, so a       */
+/* hand-edited conf is handled too. Idempotent.                               */
 /******************************************************************************/
 StripInclude: Procedure
   Use Strict Arg conf
@@ -635,7 +637,7 @@ StripInclude: Procedure
   Return
 
 /******************************************************************************/
-/* CaptureLine: run a command, return its first line of stdout (stripped).   */
+/* CaptureLine: run a command, return its first line of stdout (stripped).    */
 /******************************************************************************/
 CaptureLine:
   Use Strict Arg command
@@ -645,7 +647,7 @@ CaptureLine:
   Return ""
 
 /******************************************************************************/
-/* Resources: the files this installer generates.                            */
+/* Resources: the files this installer generates.                             */
 /******************************************************************************/
 
 -- The Include fragment. The cgid/actions modules already ship enabled in the

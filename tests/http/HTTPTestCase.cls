@@ -48,7 +48,7 @@
 
 /******************************************************************************/
 /* httpPost: perform an HTTP POST via curl with a urlencoded body.            */
-/* The data argument is sent verbatim as the request body with               */
+/* The data argument is sent verbatim as the request body with                */
 /* Content-Type application/x-www-form-urlencoded (curl's --data default).    */
 /******************************************************************************/
 
@@ -89,15 +89,15 @@
 /******************************************************************************/
 /* exchange (private): run curl with the given options against url, and       */
 /* return a Directory with status, headers and body (see httpGet). Status,    */
-/* headers and body go to temporary files, created by the framework in the   */
+/* headers and body go to temporary files, created by the framework in the    */
 /* system's temporary folder, so this runs unchanged on every platform; they  */
-/* are deleted once read. Each exchange names its files afresh (see         */
-/* tmpName): the framework also deletes a temporary file when its object is  */
-/* collected, at no particular moment, and an earlier exchange's object must */
-/* never take the current exchange's files with it.                          */
+/* are deleted once read. Each exchange names its files afresh (see           */
+/* tmpName): the framework also deletes a temporary file when its object is   */
+/* collected, at no particular moment, and an earlier exchange's object must  */
+/* never take the current exchange's files with it.                           */
 /*                                                                            */
 /* In --head mode curl writes the header block to -o (the headers ARE the     */
-/* output there). The response has no body by definition, so that output     */
+/* output there). The response has no body by definition, so that output      */
 /* goes to a file of its own, never read: the headers come from -D alone and  */
 /* the body file stays unwritten, so the body assertions see emptiness, not   */
 /* the header block.                                                          */
@@ -135,8 +135,8 @@
   Return response
 
 /******************************************************************************/
-/* tmpName (class): a name no earlier exchange of this run has used: the     */
-/* process id and a counter.                                                 */
+/* tmpName (class): a name no earlier exchange of this run has used: the      */
+/* process id and a counter.                                                  */
 /******************************************************************************/
 
 ::Method tmpName Class
@@ -277,7 +277,7 @@
 /* httpPostChunked: POST with Transfer-Encoding: chunked and NO               */
 /* Content-Length (v99). curl chunks the body when the explicit header is     */
 /* present; Apache unwraps it and hands the reassembled body to the CGI on    */
-/* stdin with CONTENT_LENGTH empty -- the case readBodyToEOF exists for.       */
+/* stdin with CONTENT_LENGTH empty -- the case readBodyToEOF exists for.      */
 /* Verbatim body, Content-Type application/x-www-form-urlencoded.             */
 /******************************************************************************/
 
@@ -296,10 +296,10 @@
 
 
 /******************************************************************************/
-/* httpVerb: perform an arbitrary-method request (PUT, DELETE, ...) with an    */
-/* optional urlencoded body (v99). -X sets the method; --data sends the body   */
-/* with a fixed Content-Length, exactly like httpPost. An empty data string    */
-/* sends no body. Used to exercise the PUT/DELETE argument/body contract.      */
+/* httpVerb: perform an arbitrary-method request (PUT, DELETE, ...) with an   */
+/* optional urlencoded body (v99). -X sets the method; --data sends the body  */
+/* with a fixed Content-Length, exactly like httpPost. An empty data string   */
+/* sends no body. Used to exercise the PUT/DELETE argument/body contract.     */
 /******************************************************************************/
 
 ::Method httpVerb

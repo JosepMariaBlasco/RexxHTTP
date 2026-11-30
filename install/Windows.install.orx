@@ -26,7 +26,7 @@
 /* Apache the user set up for something else.                                 */
 /*                                                                            */
 /* Prerequisites the installer checks but does NOT install:                   */
-/*   - ooRexx 5.3.0 r13572 or later (out of scope; from the ooRexx project).  */
+/*   - ooRexx 5.3.0 r13704 or later (out of scope; from the ooRexx project).  */
 /*   - The Visual C++ Redistributable (x64, the 14.x "2015-2022" family).     */
 /*     Apache Lounge binaries will not start without it; its absence shows up */
 /*     as a missing VCRUNTIME140.dll. The installer detects it and, if it is  */
@@ -92,9 +92,9 @@
 
 --------------------------------------------------------------------------------
 -- Options come pre-parsed and sanitized from the driver (install/uninstall)  --
--- as a Directory; this script does no argument parsing of its own. A quoted   --
--- --root with spaces survived parsing intact, because the driver read it from --
--- .sysCargs (already tokenized) -- it is never re-split here.                  --
+-- as a Directory; this script does no argument parsing of its own. A quoted  --
+-- --root with spaces survived parsing intact, because the driver read it     --
+-- from .sysCargs (already tokenized) -- it is never re-split here.           --
 --------------------------------------------------------------------------------
 
   Use Strict Arg opts
@@ -146,7 +146,7 @@
   Say
 
 --------------------------------------------------------------------------------
--- Step 1: Require curl                                                        --
+-- Step 1: Require curl                                                       --
 --------------------------------------------------------------------------------
 
   Say "Checking for curl..."
@@ -160,13 +160,13 @@
   Say "  OK."
 
 --------------------------------------------------------------------------------
--- Step 2: Check ooRexx (installing it is out of scope)                        --
+-- Step 2: Check ooRexx (installing it is out of scope)                       --
 --------------------------------------------------------------------------------
 
   Say "Checking ooRexx..."
   If SysCmd("rexx -v >nul 2>&1") \== 0 Then Do
     Say "  ERROR: ooRexx is not installed or not in PATH."
-    Say "  RexxHTTP needs ooRexx 5.3.0 r13572 or later, from the Open Object Rexx"
+    Say "  RexxHTTP needs ooRexx 5.3.0 r13704 or later, from the Open Object Rexx"
     Say "  project: https://sourceforge.net/projects/oorexx/"
     Return 1
   End
@@ -188,21 +188,22 @@
   Say "  OK."
 
 --------------------------------------------------------------------------------
--- Step 3b: Refuse to run on a machine that already serves the web             --
+-- Step 3b: Refuse to run on a machine that already serves the web            --
 --------------------------------------------------------------------------------
--- Three independent probes: a live httpd.exe process, an Apache registered as --
--- a Windows service (even if stopped), and the target TCP port. Between them   --
--- they catch an existing web server whatever its service is called and         --
--- wherever its files live -- the curious user who once installed XAMPP and     --
--- forgot, an Apache under Program Files, IIS, anything. We never adopt or fight --
--- another server; we stop and let the user sort it out. The probes report      --
--- through their text (tasklist, reg and netstat return 0 regardless), so we    --
--- scan the output.                                                             --
---                                                                              --
--- In --user mode only the port probe applies: a user-level install registers   --
--- no service and is meant to coexist on a machine the user does not control,   --
--- so an existing Apache (process or service) on some OTHER port is fine -- it   --
--- would only matter if it holds OUR port, which the port probe already covers. --
+-- Three independent probes: a live httpd.exe process, an Apache registered   --
+-- as a Windows service (even if stopped), and the target TCP port. Between   --
+-- them they catch an existing web server whatever its service is called and  --
+-- wherever its files live -- the curious user who once installed XAMPP and   --
+-- forgot, an Apache under Program Files, IIS, anything. We never adopt or    --
+-- fight another server; we stop and let the user sort it out. The probes     --
+-- report through their text (tasklist, reg and netstat return 0 regardless), --
+-- so we scan the output.                                                     --
+--                                                                            --
+-- In --user mode only the port probe applies: a user-level install registers --
+-- no service and is meant to coexist on a machine the user does not control, --
+-- so an existing Apache (process or service) on some OTHER port is fine --   --
+-- it would only matter if it holds OUR port, which the port probe already    --
+-- covers.                                                                    --
 
   Say "Checking that no other web server is present..."
 
@@ -262,7 +263,7 @@
   Say "  OK."
 
 --------------------------------------------------------------------------------
--- Step 4: Stop if the server root already exists (clean-machine policy)       --
+-- Step 4: Stop if the server root already exists (clean-machine policy)      --
 --------------------------------------------------------------------------------
 
   Say "Checking that" serverRoot "does not already exist..."
@@ -278,7 +279,7 @@
   Say "  OK."
 
 --------------------------------------------------------------------------------
--- Step 5: Resolve the Apache Lounge ZIP URL                                   --
+-- Step 5: Resolve the Apache Lounge ZIP URL                                  --
 --------------------------------------------------------------------------------
 
   If zipUrl == "" Then Do
@@ -316,7 +317,7 @@
     End
 
 --------------------------------------------------------------------------------
--- Step 7: Download Apache                                                     --
+-- Step 7: Download Apache                                                    --
 --------------------------------------------------------------------------------
 
   Say
@@ -511,7 +512,7 @@
   End
 
 --------------------------------------------------------------------------------
--- Step 13b: Deploy the management directory (self-sufficient uninstall)       --
+-- Step 13b: Deploy the management directory (self-sufficient uninstall)      --
 --------------------------------------------------------------------------------
 -- Copy the five install\ files to a stable location under %ProgramData% and
 -- write a manifest recording the server root. This is the platform where the
@@ -675,9 +676,9 @@
 /******************************************************************************/
 /* Uninstall: remove what the installer put here. By default this is          */
 /* symmetric with the clean-target install -- it deletes the whole server     */
-/* root, which the install created, returning the machine to its pre-install   */
-/* state. With keepApache it retires ONLY RexxHTTP: the Include line we added  */
-/* to httpd.conf, the fragment, the cgi-bin sources and the index rexxlet,     */
+/* root, which the install created, returning the machine to its pre-install  */
+/* state. With keepApache it retires ONLY RexxHTTP: the Include line we added */
+/* to httpd.conf, the fragment, the cgi-bin sources and the index rexxlet,    */
 /* leaving the Apache tree otherwise intact (the "coexist" path).             */
 /******************************************************************************/
 Uninstall: Procedure
@@ -863,17 +864,17 @@ Uninstall: Procedure
   Return 0
 
 /******************************************************************************/
-/* RemoveMgmtDir: empty the %ProgramData% management directory of everything   */
-/* EXCEPT the running launcher .cmd -- the five copied files and the manifest. */
-/* These can be deleted in place while we run (ooRexx has already tokenised    */
-/* them into memory). We deliberately do NOT delete rexxhttp-uninstall.cmd,    */
-/* nor rmdir the directory: that .cmd is still being read by the CMD process   */
-/* that launched us, and deleting a file out from under CMD makes it print     */
-/* "The system cannot find the path specified." when it returns to disk for    */
-/* the next line. Instead the launcher itself, as its last act, spawns a       */
-/* detached child that waits for CMD to let go and THEN removes the .cmd and   */
-/* the now-empty directory (see the launcher generated in Step 13b). Called    */
-/* from BOTH uninstall paths -- symmetric and coexist.                         */
+/* RemoveMgmtDir: empty the %ProgramData% management directory of everything  */
+/* EXCEPT the running launcher .cmd -- the five copied files and the          */
+/* manifest. These can be deleted in place while we run (ooRexx has already   */
+/* tokenised them into memory). We deliberately do NOT delete                 */
+/* rexxhttp-uninstall.cmd, nor rmdir the directory: that .cmd is still being  */
+/* read by the CMD process that launched us, and deleting a file out from     */
+/* under CMD makes it print "The system cannot find the path specified." when */
+/* it returns to disk for the next line. Instead the launcher itself, as its  */
+/* last act, spawns a detached child that waits for CMD to let go and THEN    */
+/* removes the .cmd and the now-empty directory (see the launcher generated   */
+/* in Step 13b). Called from BOTH uninstall paths -- symmetric and coexist.   */
 /******************************************************************************/
 RemoveMgmtDir: Procedure
   Use Strict Arg serverRoot
@@ -883,10 +884,10 @@ RemoveMgmtDir: Procedure
   End
   Call SysFileDelete ManifestPath("Windows", mgmtDir)
   Return
-/* appended -- the "# RexxHTTP: ..." comment and the "Include ...rexxhttp"     */
-/* line -- and nothing else. Matching is by content, not by position, so a     */
-/* hand-edited conf is handled too. Idempotent: a conf without them is left    */
-/* unchanged.                                                                  */
+/* appended -- the "# RexxHTTP: ..." comment and the "Include ...rexxhttp"    */
+/* line -- and nothing else. Matching is by content, not by position, so a    */
+/* hand-edited conf is handled too. Idempotent: a conf without them is left   */
+/* unchanged.                                                                 */
 /******************************************************************************/
 StripInclude: Procedure
   Use Strict Arg conf
@@ -911,10 +912,11 @@ StripInclude: Procedure
 /******************************************************************************/
 /* RewriteListenPort: change a "Listen <fromPort>" directive back to          */
 /* "Listen <toPort>", used by the coexist uninstall to undo the port change   */
-/* the install made. Only a Listen line whose port equals fromPort is touched, */
-/* so any other Listen the operator may have is left alone. Idempotent: a conf */
-/* without a matching Listen is left unchanged. Shares RewriteListen with the  */
-/* install so the address:port forms are handled the same way.                */
+/* the install made. Only a Listen line whose port equals fromPort is         */
+/* touched, so any other Listen the operator may have is left alone.          */
+/* Idempotent: a conf without a matching Listen is left unchanged. Shares     */
+/* RewriteListen with the install so the address:port forms are handled the   */
+/* same way.                                                                  */
 /******************************************************************************/
 RewriteListenPort: Procedure
   Use Strict Arg conf, fromPort, toPort
@@ -941,8 +943,8 @@ RewriteListenPort: Procedure
   Return
 
 /******************************************************************************/
-/* HasVCRedist: is the x64 VC++ 14.x runtime present? Registry first (the    */
-/* canonical check installers use), VCRUNTIME140.dll as a fallback.          */
+/* HasVCRedist: is the x64 VC++ 14.x runtime present? Registry first (the     */
+/* canonical check installers use), VCRUNTIME140.dll as a fallback.           */
 /******************************************************************************/
 HasVCRedist:
   key = "HKLM\SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\X64"
@@ -955,7 +957,7 @@ HasVCRedist:
 /******************************************************************************/
 /* DiscoverZipUrl: read an Apache Lounge VS series page and return the        */
 /* absolute URL of its Win64 httpd ZIP. Each series page lists one build.     */
-/* Matching is caseless (the page mixes Win64/win64, VS17/vs17).             */
+/* Matching is caseless (the page mixes Win64/win64, VS17/vs17).              */
 /******************************************************************************/
 DiscoverZipUrl:
   Use Strict Arg pageUrl
@@ -996,10 +998,11 @@ DiscoverZipUrl:
 /* paths in DocumentRoot, <Directory> and ScriptAlias. Rewrite ServerRoot and */
 /* replace every occurrence of the baked build-root with our chosen root, so  */
 /* nothing points at a directory that does not exist on this machine.         */
-/* Also rewrite the Listen port when the caller asked for a non-default one:   */
-/* httpd.conf ships "Listen 80", and we change it in place (rather than adding */
-/* a Listen to our fragment) so there is exactly one Listen and no clash. The  */
-/* address part of "Listen 0.0.0.0:80" style lines, if any, is preserved.      */
+/* Also rewrite the Listen port when the caller asked for a non-default one:  */
+/* httpd.conf ships "Listen 80", and we change it in place (rather than       */
+/* adding a Listen to our fragment) so there is exactly one Listen and no     */
+/* clash. The address part of "Listen 0.0.0.0:80" style lines, if any, is     */
+/* preserved.                                                                 */
 /******************************************************************************/
 RewriteServerRoot:
   Use Strict Arg conf, root, port = 80
@@ -1041,7 +1044,7 @@ RewriteServerRoot:
   Return
 
 /******************************************************************************/
-/* Resources: the files this installer generates.                            */
+/* Resources: the files this installer generates.                             */
 /******************************************************************************/
 
 -- The Include fragment. It enables the two modules (they ship commented out

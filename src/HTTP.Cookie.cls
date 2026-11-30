@@ -102,7 +102,7 @@
   Return
 
 --------------------------------------------------------------------------------
--- REJECTCONTROLCHARS (Private)                                              --
+-- REJECTCONTROLCHARS (Private)                                               --
 -- Fail at the origin -- the setter/init call that received the bad value --  --
 -- not centrally at makestring, so the traceback points at the rexxlet line   --
 -- that set it. Same test as validatename's control-character check, applied  --

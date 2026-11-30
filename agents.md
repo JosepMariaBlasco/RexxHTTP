@@ -154,7 +154,7 @@ same key.
 Environment
 -----------
 
-- **Minimum ooRexx version: 5.3.0 r13572.** Earlier versions are not supported.
+- **Minimum ooRexx version: 5.3.0 r13704.** Earlier versions are not supported.
   From that revision ooRexx carries the Rexx Parser (`parser.cls` and its
   `parser/` folder, in ooRexx's bin directory), which the viewers use to
   highlight (`ParserComponent`, in `bin/src-viewer.cls`). No stand-alone Parser.

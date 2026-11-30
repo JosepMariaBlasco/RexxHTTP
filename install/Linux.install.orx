@@ -109,7 +109,7 @@
   Address System "rexx -v > /dev/null 2>&1"
   If RC \== 0 Then Do
     Say "  ERROR: ooRexx is not installed or not in PATH."
-    Say "  RexxHTTP needs ooRexx 5.3.0 r13572 or later. Install it first, from the"
+    Say "  RexxHTTP needs ooRexx 5.3.0 r13704 or later. Install it first, from the"
     Say "  Open Object Rexx project: https://sourceforge.net/projects/oorexx/"
     Return 1
   End
@@ -259,7 +259,7 @@
   Say "  OK."
 
 --------------------------------------------------------------------------------
--- Step 7b: Set the Listen port when --port asked for a non-default one        --
+-- Step 7b: Set the Listen port when --port asked for a non-default one       --
 --------------------------------------------------------------------------------
 -- On Debian/Ubuntu the Listen directive lives in /etc/apache2/ports.conf (from
 -- the apache2 package), not in our fragment. When the user asked for a port
@@ -345,7 +345,7 @@
   Say "  OK."
 
 --------------------------------------------------------------------------------
--- Step 9b: Deploy the management directory (self-sufficient uninstall)        --
+-- Step 9b: Deploy the management directory (self-sufficient uninstall)       --
 --------------------------------------------------------------------------------
 -- Copy the six install/ files to a stable location and write a manifest, so
 -- uninstall still exists -- and knows what to undo -- after the download is
@@ -450,9 +450,9 @@
 /******************************************************************************/
 /* Uninstall: remove what the installer put here. By default this is          */
 /* symmetric with the clean-machine install -- it also removes Apache,        */
-/* returning the machine to its pre-install state. With keepApache it retires  */
-/* ONLY RexxHTTP (fragment + Include + sources + index), leaving Apache: the   */
-/* "coexist" path, where RexxHTTP was a guest on someone else's Apache.        */
+/* returning the machine to its pre-install state. With keepApache it retires */
+/* ONLY RexxHTTP (fragment + Include + sources + index), leaving Apache: the  */
+/* "coexist" path, where RexxHTTP was a guest on someone else's Apache.       */
 /******************************************************************************/
 Uninstall: Procedure
   Use Strict Arg assumeYes, keepApache, cgiBinDir, docRoot, confFile, sources
@@ -599,9 +599,9 @@ Uninstall: Procedure
 /* this installer). Writes via a temp file + sudo cp, since cgi-bin is root-  */
 /* owned. If rexx cannot be resolved, leaves the file untouched (the          */
 /* env-based shebang still works wherever Apache's PATH includes rexx).       */
-/* EOL: the LineIn/LineOut rewrite re-emits every line with the platform's     */
-/* native terminator. On Linux that is LF, matching the LF source pack.rex     */
-/* enforces on RexxHTTP.rex, so the rewrite is byte-transparent here.          */
+/* EOL: the LineIn/LineOut rewrite re-emits every line with the platform's    */
+/* native terminator. On Linux that is LF, matching the LF source pack.rex    */
+/* enforces on RexxHTTP.rex, so the rewrite is byte-transparent here.         */
 /******************************************************************************/
 PinShebang: Procedure
   Use Strict Arg script
@@ -638,7 +638,7 @@ PinShebang: Procedure
   Return
 
 /******************************************************************************/
-/* Resources: the files this installer generates.                            */
+/* Resources: the files this installer generates.                             */
 /******************************************************************************/
 
 -- The drop-in config fragment. Declares ONLY the handler and, via AddHandler,

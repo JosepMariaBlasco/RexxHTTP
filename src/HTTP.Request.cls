@@ -243,17 +243,17 @@
   Return
 
 --------------------------------------------------------------------------------
--- VALIDATE                                                                    --
---   Force eager parsing of the request arguments and apply the configured     --
---   argument policy. Called by the processor BEFORE the rexxlet runs, so a    --
---   policy violation can be reported (400/500) without ceding control.        --
---   Returns "" if the request is acceptable, or a "code:detail" string:       --
---     novalue:<token>    a parameter without "="                              --
---     noname:<token>     a parameter with an empty name ("=value")            --
---     duplicate:<name>   a repeated name (caseless)                           --
---     digitname:<name>   a name beginning with a digit                        --
---     badpolicy:<value>  REXXHTTP_ARGPOLICY set to an unknown value           --
---   The processor renders 400 for the first four, 500 for badpolicy.          --
+-- VALIDATE                                                                   --
+--   Force eager parsing of the request arguments and apply the configured    --
+--   argument policy. Called by the processor BEFORE the rexxlet runs, so a   --
+--   policy violation can be reported (400/500) without ceding control.       --
+--   Returns "" if the request is acceptable, or a "code:detail" string:      --
+--     novalue:<token>    a parameter without "="                             --
+--     noname:<token>     a parameter with an empty name ("=value")           --
+--     duplicate:<name>   a repeated name (caseless)                          --
+--     digitname:<name>   a name beginning with a digit                       --
+--     badpolicy:<value>  REXXHTTP_ARGPOLICY set to an unknown value          --
+--   The processor renders 400 for the first four, 500 for badpolicy.         --
 --------------------------------------------------------------------------------
 
 ::Method validate public
@@ -407,12 +407,13 @@
   Return mb~string
 
 --------------------------------------------------------------------------------
--- CARRIESBODY (private): whether this method can carry a request body that we  --
---   must drain from stdin. POST, PUT and DELETE do; GET (and everything else)  --
---   does not. Draining is mandatory for all three even when we do not parse    --
---   the body as arguments -- an unread body stalls Apache (v5 stdin drain).    --
---   "|" does not short-circuit in ooRexx, but there is no guard dependency     --
---   here (three independent equality tests), so it is correct and clear.       --
+-- CARRIESBODY (private): whether this method can carry a request body that   --
+--   we must drain from stdin. POST, PUT and DELETE do; GET (and everything   --
+--   else) does not. Draining is mandatory for all three even when we do not  --
+--   parse the body as arguments -- an unread body stalls Apache (v5 stdin    --
+--   drain). "|" does not short-circuit in ooRexx, but there is no guard      --
+--   dependency here (three independent equality tests), so it is correct and --
+--   clear.                                                                   --
 --------------------------------------------------------------------------------
 
 ::Method carriesBody private
@@ -628,12 +629,12 @@
 
 --------------------------------------------------------------------------------
 -- FILENAME                                                                   --
---   The disk path of the DOCUMENT the client requested -- the file on disk    --
---   of what was asked for. One hop: the rexxlet (requested == processor). Two  --
---   hops: the document served through the processor (target.mtx), or the      --
---   resolved DirectoryIndex file for a requested directory. Always a genuine  --
---   file; any trailing PATH_INFO is excluded. Alias of PATH_TRANSLATED. The   --
---   processor that runs it is SCRIPT_FILENAME. Resolved at init.              --
+--   The disk path of the DOCUMENT the client requested -- the file on disk   --
+--   of what was asked for. One hop: the rexxlet (requested == processor).    --
+--   Two hops: the document served through the processor (target.mtx), or the --
+--   resolved DirectoryIndex file for a requested directory. Always a genuine --
+--   file; any trailing PATH_INFO is excluded. Alias of PATH_TRANSLATED. The  --
+--   processor that runs it is SCRIPT_FILENAME. Resolved at init.             --
 --------------------------------------------------------------------------------
 
 ::Attribute filename Get
@@ -671,7 +672,7 @@
 --------------------------------------------------------------------------------
 -- PATH_INFO                                                                  --
 --   The extra path following the resource the CLIENT named -- "what you put  --
---   after something". Set by init: for a standard rexxlet it is the raw       --
+--   after something". Set by init: for a standard rexxlet it is the raw      --
 --   handler-axis tail; for an Action it is the document-axis tail, split     --
 --   from the resolved document (see the Action cut in init). A plain         --
 --   attribute getter -- the value is fully resolved at construction.         --
@@ -727,16 +728,16 @@
 --   disk: in the Action case it still carries any trailing PATH_INFO, and    --
 --   for a directory request it names the directory, not the served index.    --
 --   The init runs a SysIsFile walk over this value to split the resolved     --
---   document from its tail; the RESULT of that walk is FILENAME, which is     --
---   the openable, document-on-disk path callers actually want. So this is     --
---   deliberately not exposed: it can return a value readLines cannot open     --
---   (".../doc.mtx/x/y", ".../sub/"). Public code wanting the document reads   --
+--   document from its tail; the RESULT of that walk is FILENAME, which is    --
+--   the openable, document-on-disk path callers actually want. So this is    --
+--   deliberately not exposed: it can return a value readLines cannot open    --
+--   (".../doc.mtx/x/y", ".../sub/"). Public code wanting the document reads  --
 --   ~filename, which since the v79 disk-axis reorder always names the        --
---   document (script_filename names the PROCESSOR). Kept private, and named   --
---   for what it is (a raw resource path), to make that contract clear.        --
+--   document (script_filename names the PROCESSOR). Kept private, and named  --
+--   for what it is (a raw resource path), to make that contract clear.       --
 --                                                                            --
 --   For a plain rexxlet (one redirect hop) the requested resource IS the     --
---   rexxlet, so this returns script_filename unchanged. For a rexxlet used    --
+--   rexxlet, so this returns script_filename unchanged. For a rexxlet used   --
 --   as an Action (two hops, e.g. a .md served through the Markdown           --
 --   renderer) the document lives elsewhere -- possibly under an Alias        --
 --   outside the docroot -- and its path is reconstructed, deterministically  --
@@ -747,14 +748,14 @@
 --                       (docroot or a plain subdir), "/ext" means aliased.   --
 --   Apache stacks a REDIRECT_ prefix per internal redirect, so the pair for  --
 --   the RESOURCE sits at the DEEPEST populated level (see the design note    --
---   design-rexxlet-as-action.md). The rule, once the deepest pair is read:    --
+--   design-rexxlet-as-action.md). The rule, once the deepest pair is read:   --
 --     rel  = REQUEST_URI (query string stripped) with urlbase peeled off     --
 --     file = base || rel                                                     --
 --                                                                            --
 --   One condition is a configuration error, thrown as USER                   --
 --   RexxHTTP.ConfigError and reported by the processor as a 500 page:        --
---     - REXXHTTP_BASE present but REXXHTTP_URLBASE empty at the resource      --
---       level: the operator wrote the base but forgot the paired urlbase      --
+--     - REXXHTTP_BASE present but REXXHTTP_URLBASE empty at the resource     --
+--       level: the operator wrote the base but forgot the paired urlbase     --
 --       ("*" is the docroot value; empty is never legitimate here). Because  --
 --       Value() cannot tell an unset variable from one set to "", the "*"    --
 --       sentinel is what makes this distinguishable at all.                  --
@@ -816,19 +817,20 @@
 --------------------------------------------------------------------------------
 -- REQUEST_URL                                                                --
 --   The self-referential URL: the client's own URL with any PATH_INFO and    --
---   query string peeled off. Was named ~script_name until the CGI SCRIPT_NAME --
---   (RFC 3875, resolved resource) took over that name; this is the value the  --
---   two production clients (calendario, SQLForm) actually consumed -- a URL   --
---   to hang return links off, NOT the CGI processor path. Computed in init.   --
+--   query string peeled off. Was named ~script_name until the CGI            --
+--   SCRIPT_NAME (RFC 3875, resolved resource) took over that name; this is   --
+--   the value the two production clients (calendario, SQLForm) actually      --
+--   consumed -- a URL to hang return links off, NOT the CGI processor path.  --
+--   Computed in init.                                                        --
 --------------------------------------------------------------------------------
 
 ::Attribute request_url Get
 
 --------------------------------------------------------------------------------
 -- SCRIPT_FILENAME                                                            --
---   The disk path of the PROCESSOR -- the rexxlet Apache resolved and ran,    --
+--   The disk path of the PROCESSOR -- the rexxlet Apache resolved and ran,   --
 --   the disk twin of SCRIPT_NAME. This is the callee RexxHTTP.rex Calls. One --
---   hop: == FILENAME. Two hops: the rexxlet, distinct from FILENAME/          --
+--   hop: == FILENAME. Two hops: the rexxlet, distinct from FILENAME/         --
 --   PATH_TRANSLATED (the document). Resolved at init.                        --
 --------------------------------------------------------------------------------
 
@@ -837,21 +839,21 @@
 --------------------------------------------------------------------------------
 -- SCRIPT_NAME                                                                --
 --   The RFC 3875 SCRIPT_NAME: the URL-space path of the resource Apache      --
---   actually resolved and ran, NOT the URL the client typed. They differ    --
+--   actually resolved and ran, NOT the URL the client typed. They differ     --
 --   whenever Apache rewrites internally before reaching us:                  --
 --     - DirectoryIndex: client asks "/test/", Apache resolves it to          --
 --       "/test/index.rxl"; the RFC SCRIPT_NAME is "/test/index.rxl", but     --
 --       ~request_url returns "/test/" (the self-referential URL, useful in   --
 --       its own right, just not what CGI names SCRIPT_NAME).                 --
---     - plain rexxlet (client names it): resolved == requested, so this       --
+--     - plain rexxlet (client names it): resolved == requested, so this      --
 --       returns the same value ~request_url does, by an honest path.         --
 --                                                                            --
 --   This mirrors the reconstruction machinery of rawResourcePath. That       --
---   method goes URL->disk (peel urlbase off REQUEST_URI, prepend base);       --
---   here we take the resolved processor on disk (script_filename) and map     --
---   it back into URL space: strip the on-disk base prefix, prepend the URL    --
---   prefix. The REXXHTTP_BASE / REXXHTTP_URLBASE pair, and the                --
---   deepest-redirect-level rule for reading it, are exactly the same.         --
+--   method goes URL->disk (peel urlbase off REQUEST_URI, prepend base);      --
+--   here we take the resolved processor on disk (script_filename) and map    --
+--   it back into URL space: strip the on-disk base prefix, prepend the URL   --
+--   prefix. The REXXHTTP_BASE / REXXHTTP_URLBASE pair, and the               --
+--   deepest-redirect-level rule for reading it, are exactly the same.        --
 --                                                                            --
 --   Where the pair is not configured (pre-REXXHTTP_BASE deployments) it      --
 --   falls back to the stored request_url value, so nothing regresses.        --
@@ -992,7 +994,7 @@
 --   strip the on-disk base off filename to get the path relative to the zone --
 --   root, then prepend the URL prefix ("*" is the no-prefix sentinel). Where --
 --   the pair is not configured (pre-REXXHTTP_BASE deployments) it falls back --
---   to the stored ~uri, so nothing regresses.                               --
+--   to the stored ~uri, so nothing regresses.                                --
 --------------------------------------------------------------------------------
 
 ::Method document_uri

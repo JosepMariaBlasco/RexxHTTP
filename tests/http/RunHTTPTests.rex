@@ -32,8 +32,8 @@
 /*                  sources and fixtures, but do not run the tests.           */
 /*   --no-stop      Do not stop Apache after running the tests.               */
 /*   --unit         Run only the pure unit tests (RexxHTTP.unitGroup): no     */
-/*                  Apache, no fixtures, no root. Classes are loaded from      */
-/*                  src/ and driven with injected stubs.                       */
+/*                  Apache, no fixtures, no root. Classes are loaded from     */
+/*                  src/ and driven with injected stubs.                      */
 /*                                                                            */
 /* Version history:                                                           */
 /*                                                                            */
@@ -209,7 +209,7 @@
   Say "  OK."
 
 --------------------------------------------------------------------------------
--- Step 4: Deploy the five sources                                  --
+-- Step 4: Deploy the five sources                                            --
 --------------------------------------------------------------------------------
 
   Say "Deploying RexxHTTP sources to" deployDir"..."
@@ -225,7 +225,7 @@
   Say "  OK."
 
 --------------------------------------------------------------------------------
--- Step 5: Apache configuration                                              --
+-- Step 5: Apache configuration                                               --
 --------------------------------------------------------------------------------
 
   Say "Writing Apache config" confFile"..."
@@ -254,7 +254,7 @@
   End
 
 --------------------------------------------------------------------------------
--- Step 6: Deploy fixtures + whitelist                                       --
+-- Step 6: Deploy fixtures + whitelist                                        --
 --------------------------------------------------------------------------------
 
   Say "Deploying fixtures to" testDir"..."
@@ -304,7 +304,7 @@
   Say "  OK."
 
 --------------------------------------------------------------------------------
--- Step 7: Start Apache                                                      --
+-- Step 7: Start Apache                                                       --
 --------------------------------------------------------------------------------
 
   Say "Starting Apache..."
@@ -313,7 +313,7 @@
   Say "  OK."
 
 --------------------------------------------------------------------------------
--- Step 8: Smoke test                                                        --
+-- Step 8: Smoke test                                                         --
 --------------------------------------------------------------------------------
 
   Say "Smoke test (curl http://127.0.0.1/test/hola)..."
@@ -346,7 +346,7 @@
   End
 
 --------------------------------------------------------------------------------
--- Step 9: Run the tests                                                     --
+-- Step 9: Run the tests                                                      --
 --------------------------------------------------------------------------------
 
   Say "Running RexxHTTP tests..."
@@ -363,7 +363,7 @@
   Say
 
 --------------------------------------------------------------------------------
--- Step 10: Stop Apache (unless --no-stop)                                   --
+-- Step 10: Stop Apache (unless --no-stop)                                    --
 --------------------------------------------------------------------------------
 
   If \noStop Then Do
@@ -375,7 +375,7 @@
     Say "Apache left running (--no-stop)."
 
 --------------------------------------------------------------------------------
--- Step 11: Clean up the config we created                                   --
+-- Step 11: Clean up the config we created                                    --
 --------------------------------------------------------------------------------
 
   If createdConf Then Do
@@ -393,7 +393,7 @@
   Return testRC
 
 /******************************************************************************/
-/* Ask: prompt for a yes/no answer. Returns 1 for yes, 0 for no.             */
+/* Ask: prompt for a yes/no answer. Returns 1 for yes, 0 for no.              */
 /******************************************************************************/
 
 Ask:
@@ -403,19 +403,19 @@ Ask:
   Return Lower(answer~strip)~abbrev("y")
 
 /******************************************************************************/
-/* DeployMatrix: build the twelve-cell CGI-contract topology.                */
+/* DeployMatrix: build the twelve-cell CGI-contract topology.                 */
 /*                                                                            */
 /* Two physical zones give the "docroot vs Alias" axis:                       */
 /*   - docroot zone at /var/www/html/mtx, served in URL space at /mtx         */
 /*   - aliased zone at /opt/rexxhttp-matrix, served at /ali (Alias)           */
 /* Within each zone the same cgivars probe is deployed under the names each   */
-/* resolution needs, giving the "rexxlet vs DirectoryIndex" and "one vs two    */
+/* resolution needs, giving the "rexxlet vs DirectoryIndex" and "one vs two   */
 /* hops" axes:                                                                */
-/*   probe.rxl        rexxlet named directly           -> one hop              */
+/*   probe.rxl        rexxlet named directly           -> one hop             */
 /*   target.mtx       served by Action -> probe.rxl    -> two hops            */
 /*   index.rxl        DirectoryIndex of the zone root  -> one hop             */
 /*   wrapper.rxl      DirectoryIndex of the zone root  -> one hop             */
-/*   sub/index.mtx    DirectoryIndex -> Action          -> two hops            */
+/*   sub/index.mtx    DirectoryIndex -> Action          -> two hops           */
 /* The "with/without extra path" axis is exercised by the test URLs, not by   */
 /* deployment. DirectoryIndex + extra path is the impossible cell (Apache     */
 /* hard 404), so eleven URLs over four resources give the twelve live cells   */
@@ -473,10 +473,11 @@ DeployMatrix:
 /* run against a plain checkout. A fixed name under /tmp can be pre-created   */
 /* as a symlink by any local user, and the sudo copies that follow would then */
 /* plant that content in Apache's configuration (CWE-377 / CWE-59). mktemp(1) */
-/* creates the file atomically with an unguessable suffix and no world access.*/
+/* creates the file atomically with an unguessable suffix and no world        */
+/* access.                                                                    */
 /*                                                                            */
 /* The file is mode 600, so call sites whose destination must be readable by  */
-/* Apache install it with "install -m 644" rather than "cp".                   */
+/* Apache install it with "install -m 644" rather than "cp".                  */
 /******************************************************************************/
 MakeTempFile: Procedure
   Use Strict Arg prefix
@@ -487,7 +488,7 @@ MakeTempFile: Procedure
   Return out[1]~strip
 
 /******************************************************************************/
-/* Resources: the files this script generates.                               */
+/* Resources: the files this script generates.                                */
 /******************************************************************************/
 
 ::Resource ApacheConf

@@ -12,12 +12,12 @@
 /* License: Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0)  */
 /*                                                                            */
 /* These tests exercise the RexxHTTP pipeline end-to-end via Apache + curl:   */
-/* a request goes through Apache to the wrapper, which Calls RexxHTTP.rex,     */
+/* a request goes through Apache to the wrapper, which Calls RexxHTTP.rex,    */
 /* which runs the rexxlet; the generated response is then verified.           */
 /*                                                                            */
-/* They require a running Apache with the RexxHTTP pipeline configured and     */
-/* the fixtures from fixtures/ deployed as rexxlets. Run via:                  */
-/*   rexx tests/http/RunHTTPTests.rex                                          */
+/* They require a running Apache with the RexxHTTP pipeline configured and    */
+/* the fixtures from fixtures/ deployed as rexxlets. Run via:                 */
+/*   rexx tests/http/RunHTTPTests.rex                                         */
 /*                                                                            */
 /* Version history:                                                           */
 /*                                                                            */
@@ -43,8 +43,8 @@ Else
 /******************************************************************************/
 /* Class-level configuration: base URL and the path under which the fixture   */
 /* rexxlets are served. Both are overridable from the environment so the      */
-/* runner can point the suite at whatever deployment it set up. Defaults       */
-/* match the v4 montage (fixtures deployed under /test/).                      */
+/* runner can point the suite at whatever deployment it set up. Defaults      */
+/* match the v4 montage (fixtures deployed under /test/).                     */
 /******************************************************************************/
 
 ::Attribute baseURL     Class
@@ -114,7 +114,7 @@ Else
 /* 20260725.md 2.6, plus the space enhancement on top of the audit's fix).    */
 /* Two symptoms to rule out per separator: the type staying at the text/plain */
 /* default (dead write, wrong slot), and a second, stray Content-Type-shaped  */
-/* header line alongside the real one.                                       */
+/* header line alongside the real one.                                        */
 /******************************************************************************/
 
 ::Method test_bracket_underscore_sets_content_type
@@ -249,10 +249,10 @@ Else
     "named arg Exists is 0 for an absent arg")
 
 /******************************************************************************/
-/* arg()/cookie() option validation, unified (ref-decisiones.md, this v):      */
+/* arg()/cookie() option validation, unified (ref-decisiones.md, this v):     */
 /* both look only at the option's first letter, matching the ARG() BIF        */
-/* convention exactly (Arg(n,"Nonsense") silently resolves as Normal) -- so    */
-/* "Nonsense" is accepted as Name, not rejected. Before this fix, cookie()     */
+/* convention exactly (Arg(n,"Nonsense") silently resolves as Normal) -- so   */
+/* "Nonsense" is accepted as Name, not rejected. Before this fix, cookie()    */
 /* used abbrev() on the full word instead and rejected it; that stricter      */
 /* check is gone now that cookie() follows the same rule as arg(). A letter   */
 /* matching neither N/V/E/O must still fail, with a well-formed three-        */
@@ -320,7 +320,7 @@ Else
 /* POST body, chunked transfer-encoding (v99).                                */
 /* A chunked POST arrives with CONTENT_LENGTH empty; Apache unwraps the       */
 /* chunks and hands the reassembled body on stdin, and process_args reads it  */
-/* to EOF instead of the old CharIn(,,"") that raised 40.12 -> 500.            */
+/* to EOF instead of the old CharIn(,,"") that raised 40.12 -> 500.           */
 /* See design-post-body-reading.md and ref-decisiones.md (v99).               */
 /******************************************************************************/
 
@@ -499,7 +499,7 @@ Else
 
 
 /******************************************************************************/
-/* Request properties: method, script_name, uri.                             */
+/* Request properties: method, script_name, uri.                              */
 /******************************************************************************/
 
 ::Method test_check_method_get
@@ -694,12 +694,12 @@ Else
 
 /******************************************************************************/
 /* arrayout: restored in v9 (its Arg indices were shifted; no call could      */
-/* ever succeed). In LINES mode every element -- INCLUDING the last -- is      */
-/* terminated by LF (ref-decisiones.md v106). The class supplies the LF by     */
-/* hand (its own eol, the HTTP body convention) instead of makeString's        */
-/* platform-dependent .endOfLine default, so the last-line terminator is       */
-/* present and deterministic. This deliberately drops byte-parity with         */
-/* .Stream~arrayout on platforms where .endOfLine is not LF.                   */
+/* ever succeed). In LINES mode every element -- INCLUDING the last -- is     */
+/* terminated by LF (ref-decisiones.md v106). The class supplies the LF by    */
+/* hand (its own eol, the HTTP body convention) instead of makeString's       */
+/* platform-dependent .endOfLine default, so the last-line terminator is      */
+/* present and deterministic. This deliberately drops byte-parity with        */
+/* .Stream~arrayout on platforms where .endOfLine is not LF.                  */
 /******************************************************************************/
 
 ::Method test_arrout_joins_and_terminates_with_lf
@@ -721,12 +721,13 @@ Else
     "(deliberate LF-not-CRLF; converges with Stream~arrayout on LF platforms)")
 
 /******************************************************************************/
-/* arrayout option validation, unified with arg()/cookie() (ref-decisiones.md, */
-/* this v): first letter only, same rule as the ARG() BIF -- "LINEAS" (not a   */
-/* prefix of "LINES") is now accepted, where the old abbrev()-on-full-word     */
-/* check used to reject it. A letter matching neither L nor C must still      */
-/* fail, with a well-formed three-argument 93.914 (the old two-argument call   */
-/* corrupted the message, putting the word list where the argnum belongs).    */
+/* arrayout option validation, unified with arg()/cookie()                    */
+/* (ref-decisiones.md, this v): first letter only, same rule as the ARG() BIF */
+/* -- "LINEAS" (not a prefix of "LINES") is now accepted, where the old       */
+/* abbrev()-on-full-word check used to reject it. A letter matching neither L */
+/* nor C must still fail, with a well-formed three-argument 93.914 (the old   */
+/* two-argument call corrupted the message, putting the word list where the   */
+/* argnum belongs).                                                           */
 /******************************************************************************/
 
 ::Method test_arrayout_option_first_letter_accepted
@@ -788,8 +789,9 @@ Else
 /******************************************************************************/
 /* Argument policy (REXXHTTP_ARGPOLICY). strict is the 1.0 default and only   */
 /* recognised value. Malformed query strings are rejected with 400 before the */
-/* rexxlet runs; an unknown policy value is a 500 config error. The qs fixture */
-/* runs under the default (no SetEnv); polstrict/polbad carry a SetEnv block.  */
+/* rexxlet runs; an unknown policy value is a 500 config error. The qs        */
+/* fixture runs under the default (no SetEnv); polstrict/polbad carry a       */
+/* SetEnv block.                                                              */
 /******************************************************************************/
 
 ::Method test_policy_valid_passes
@@ -844,6 +846,52 @@ Else
   self~assertContains(r~entry("body"), "begins with a digit", -
     "strict: the 400 body states the reason (digit-initial name)")
 
+/******************************************************************************/
+/* The 400 page is HTML and shows the offending parameter, which the client   */
+/* chose: it must come out escaped. A repeated or digit-initial name is shown */
+/* DECODED, so a percent-encoded "<" (what a browser sends) is enough; the    */
+/* other two reasons show the token as it came, and a POST body carries a raw */
+/* "<" without help. Unescaped, a link to any rexxlet ran script in the       */
+/* site's own origin.                                                         */
+/******************************************************************************/
+
+::Method test_policy_duplicate_reason_escaped
+  r = self~httpGet(self~url("qs?%3Cb%3Ex=1&%3Cb%3Ex=2"))
+  self~assertEquals("400", r~entry("status"), -
+    "strict: a repeated name with markup is rejected with 400")
+  self~assertNotContains(r~entry("body"), "<b>", -
+    "400 page: a repeated name is not emitted as raw markup")
+  self~assertContains(r~entry("body"), "&lt;b&gt;x", -
+    "400 page: a repeated name is HTML-escaped")
+
+::Method test_policy_digitname_reason_escaped
+  r = self~httpGet(self~url("qs?9%3Cb%3E%26%22=1"))
+  self~assertNotContains(r~entry("body"), "<b>", -
+    "400 page: a digit-initial name is not emitted as raw markup")
+  self~assertContains(r~entry("body"), "9&lt;b&gt;&amp;&quot;", -
+    "400 page: a digit-initial name is HTML-escaped (< > & and the quote)")
+
+::Method test_policy_post_duplicate_reason_escaped
+  -- The same page for a POST: the arguments are the body.
+  r = self~httpPost(self~url("qs"), "%3Cb%3Ex=1&%3Cb%3Ex=2")
+  self~assertEquals("400", r~entry("status"), -
+    "strict: a repeated name in a POST body is rejected with 400")
+  self~assertNotContains(r~entry("body"), "<b>", -
+    "400 page (POST): a repeated name is not emitted as raw markup")
+
+::Method test_policy_post_novalue_reason_escaped
+  -- A token without "=" is shown as it came; in a body, "<" needs no encoding.
+  r = self~httpPost(self~url("qs"), "<b>x")
+  self~assertNotContains(r~entry("body"), "<b>", -
+    "400 page (POST): a token without = is not emitted as raw markup")
+  self~assertContains(r~entry("body"), "&lt;b&gt;x", -
+    "400 page (POST): a token without = is HTML-escaped")
+
+::Method test_policy_post_emptyname_reason_escaped
+  r = self~httpPost(self~url("qs"), "=<b>x")
+  self~assertNotContains(r~entry("body"), "<b>", -
+    "400 page (POST): an empty-name token is not emitted as raw markup")
+
 ::Method test_policy_digit_inside_name_ok
   -- Digits are legal anywhere but first.
   r = self~httpGet(self~url("qs?a9=1"))
@@ -892,7 +940,7 @@ Else
 /* --------------------------                                                 */
 /* RexxHTTP.rex guards against being run as a rexxlet itself (Direct() -> a   */
 /* 404). In this montage the Action points straight at the LF processor, so a */
-/* direct URL hit on /RexxHTTP/RexxHTTP.rex runs it as a plain CGI under the   */
+/* direct URL hit on /RexxHTTP/RexxHTTP.rex runs it as a plain CGI under the  */
 /* ScriptAlias: REDIRECT_HANDLER is empty, Direct() is true, and the guard    */
 /* emits its own "Status: 404" page. That page is deliberately byte-shaped    */
 /* like Apache's stock 404, so the tests below assert on the status, not the  */
@@ -958,7 +1006,7 @@ Else
 /* error() sets a status and emits an HTML5 error page; redirect() sets a     */
 /* 3xx status and a Location. Both honour the commit discipline: a buffered   */
 /* body written before the call is discarded (reset); after a flush they      */
-/* raise instead (not exercised here -- it trips RexxHTTP's syntax handler,    */
+/* raise instead (not exercised here -- it trips RexxHTTP's syntax handler,   */
 /* a separate concern). curl does not follow redirects, so the status and     */
 /* Location are observed directly.                                            */
 /******************************************************************************/
@@ -1113,9 +1161,10 @@ Else
     "emitted header is title-cased (Location:, not LOCATION:)")
 
 /******************************************************************************/
-/* Commit discipline: setting a header after the response is committed is a    */
-/* programming error and now raises (fail-fast), unifying with error/redirect. */
-/* The Syntax handler degrades gracefully because it guards on committed.      */
+/* Commit discipline: setting a header after the response is committed is a   */
+/* programming error and now raises (fail-fast), unifying with                */
+/* error/redirect. The Syntax handler degrades gracefully because it guards   */
+/* on committed.                                                              */
 /******************************************************************************/
 
 ::Method test_setheader_after_commit_raises
@@ -1152,12 +1201,12 @@ Else
     "the raise stops execution at the late addcookie")
 
 /******************************************************************************/
-/* Regression guard (NOT a non-vacuity anchor): a crash AFTER an explicit      */
-/* flush must keep the committed 200 and its body. This output is the same in  */
-/* v12 and v13 by design -- the committing flag changed the internal mechanism */
-/* (so []= fail-fast and the handler can coexist) without changing what the    */
-/* client sees. Its job is to catch a future regression when the Syntax        */
-/* handler is reworked, not to detect this change.                             */
+/* Regression guard (NOT a non-vacuity anchor): a crash AFTER an explicit     */
+/* flush must keep the committed 200 and its body. This output is the same in */
+/* v12 and v13 by design -- the committing flag changed the internal          */
+/* mechanism (so []= fail-fast and the handler can coexist) without changing  */
+/* what the client sees. Its job is to catch a future regression when the     */
+/* Syntax handler is reworked, not to detect this change.                     */
 /******************************************************************************/
 
 ::Method test_crash_after_flush_keeps_body_and_200
@@ -1179,16 +1228,17 @@ Else
     "the handler still reports the error after a committed crash")
 
 /******************************************************************************/
-/* error() double-pop (v97): a rexxlet that calls error()/404() -- which pops  */
-/* .output itself -- and THEN fails must NOT vanish. Before the fix the         */
-/* processor popped .output a second time (it trusted an outputRedirected      */
-/* flag error() could not update), .output fell to .NIL, and the Syntax        */
-/* handler died on its first Say (97.1), so the client got a pristine 404 and   */
-/* the real failure was lost from both the response and error.log. The fix     */
-/* removes the flag: both the normal path and the handler ask the stack        */
-/* itself (.output~current isA HTTP.OutputStream) before popping, so error()'s  */
-/* own pop can never desynchronise anything. Fixture: errthenfail (error(404)   */
-/* then 1/0). The property under test is that the SECOND failure surfaces.      */
+/* error() double-pop (v97): a rexxlet that calls error()/404() -- which pops */
+/* .output itself -- and THEN fails must NOT vanish. Before the fix the       */
+/* processor popped .output a second time (it trusted an outputRedirected     */
+/* flag error() could not update), .output fell to .NIL, and the Syntax       */
+/* handler died on its first Say (97.1), so the client got a pristine 404 and */
+/* the real failure was lost from both the response and error.log. The fix    */
+/* removes the flag: both the normal path and the handler ask the stack       */
+/* itself (.output~current isA HTTP.OutputStream) before popping, so          */
+/* error()'s own pop can never desynchronise anything. Fixture: errthenfail   */
+/* (error(404) then 1/0). The property under test is that the SECOND failure  */
+/* surfaces.                                                                  */
 /******************************************************************************/
 
 ::Method test_errthenfail_surfaces_error_page
@@ -1217,13 +1267,13 @@ Else
 /* with an embedded CR/LF now raises at the exact setter that received it     */
 /* ([]=, redirect, HTTP.Cookie~new), rather than being written through.       */
 /* Measured against Apache 2.4.58 real (audit-core-20260725.md sec 2.1): a    */
-/* single CRLF injects a header, a double CRLF closes the header block and   */
+/* single CRLF injects a header, a double CRLF closes the header block and    */
 /* lets the attacker supply the body, and a smuggled Content-Type turns that  */
 /* into stored XSS in the app's own origin. Fixtures: crlfhdr ([]=), crlfrdr  */
 /* (redirect, the worst-case double-CRLF + Content-Type escalation), crlfck   */
 /* (cookie value). Origin-level checks (JMB, v97): the traceback must point   */
 /* at the offending call, not at a central choke point in commit -- so each   */
-/* test also asserts the injected payload never reaches the client.          */
+/* test also asserts the injected payload never reaches the client.           */
 /******************************************************************************/
 
 ::Method test_crlf_header_value_rejected
@@ -1271,9 +1321,9 @@ Else
 
 /******************************************************************************/
 /* The environment pool: [] always reaches the pool (never a like-named       */
-/* method), and operator-set variables resolve with or without a leading       */
-/* underscore through the single REDIRECT_ fallback. Fixture: envpool, with    */
-/* SetEnv MYPLAIN and SetEnv _MYVAR in its .htaccess block.                    */
+/* method), and operator-set variables resolve with or without a leading      */
+/* underscore through the single REDIRECT_ fallback. Fixture: envpool, with   */
+/* SetEnv MYPLAIN and SetEnv _MYVAR in its .htaccess block.                   */
 /******************************************************************************/
 
 ::Method test_envpool_bracket_does_not_reach_method
@@ -1748,10 +1798,10 @@ Else
   If q == 0 Then Return .nil
   Return body~substr(start, q - start)
 
-/* runContractRow: walk the twelve cells for one variable, asserting each      */
-/* value against its contract literal. .nil in the table = licence: probed for */
-/* reachability but not asserted. One assertion per guaranteed cell, so a      */
-/* failure names the exact (variable, cell).                                   */
+/* runContractRow: walk the twelve cells for one variable, asserting each     */
+/* value against its contract literal. .nil in the table = licence: probed    */
+/* for reachability but not asserted. One assertion per guaranteed cell, so a */
+/* failure names the exact (variable, cell).                                  */
 
 ::Method runContractRow
   Use Strict Arg varName
@@ -1831,9 +1881,9 @@ Else
 /* exercised through the instance accessor — the idiomatic rexxlet path,      */
 /* which delegates to the class method. The enc fixture runs each on a string */
 /* chosen to bite: reserved chars, space, tilde, quotes. encodeURI must keep  */
-/* the reserved chars a formed URL needs; encodeURIComponent must escape them; */
-/* encodeForm uses + for space and escapes ~ but keeps *; the decoders differ */
-/* on +; and each pair must round-trip.                                       */
+/* the reserved chars a formed URL needs; encodeURIComponent must escape      */
+/* them; encodeForm uses + for space and escapes ~ but keeps *; the decoders  */
+/* differ on +; and each pair must round-trip.                                */
 /******************************************************************************/
 
 ::Method test_enc_html_five_entities

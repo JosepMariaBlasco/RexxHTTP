@@ -25,6 +25,9 @@
 /*                  condition thrown by a rexxlet gets a 500 page too; needs  */
 /*                  ooRexx 5.3.0 r13572                                       */
 /*                  REXXHTTP_LOGERRORS=1: error reports also go to stderr     */
+/* 20261130         The 404, 400 and 500 pages written here escape what they  */
+/*                  reflect from the request (HTML): the 400 page showed a    */
+/*                  decoded parameter name as it came                         */
 /*                                                                            */
 /******************************************************************************/
 
@@ -137,6 +140,15 @@ Direct: Return Env("REDIRECT_HANDLER") == ""
 Env: Return Value(Arg(1),,"ENVIRONMENT")
 
 --------------------------------------------------------------------------------
+-- Html: Escape a text for the HTML pages that this program writes by hand    --
+--   (404, 400, 500). Whatever those pages show of the request goes through   --
+--   here. The class method needs no response object, which does not exist    --
+--   yet when some of them are written.                                       --
+--------------------------------------------------------------------------------
+
+Html: Return .HTTP.Response~encodeHTML(Arg(1))
+
+--------------------------------------------------------------------------------
 -- NotFound: Return 404 Not found when RexxHTTP.rex is called directly        --
 --------------------------------------------------------------------------------
 
@@ -149,7 +161,8 @@ NotFound:
   Say '<TITLE>404 Not Found</TITLE>'
   Say '</HEAD><BODY>'
   Say '<H1>Not Found</H1>'
-  Say '<P>The requested URL' Env(request_uri) 'was not found on this server.</P>'
+  Say '<P>The requested URL' Html(Env(request_uri)) -
+      'was not found on this server.</P>'
   Say '<HR>'
   Say Env(server_signature)
   Say '</BODY></HTML>'
@@ -159,7 +172,9 @@ Exit
 -- BadRequest: Return 400 when the request arguments violate the policy       --
 --   (a parameter without "=", an empty name, a repeated name, or a name      --
 --   beginning with a digit). "detail" and "code" are set by the Parse of     --
---   the validate result.                                                     --
+--   the validate result. "detail" comes from the client (for a repeated or   --
+--   digit-initial name it is the DECODED name), so it is escaped: unescaped, --
+--   a crafted link ran script in the site's own origin.                      --
 --------------------------------------------------------------------------------
 
 BadRequest:
@@ -171,7 +186,7 @@ BadRequest:
   Say '<TITLE>400 Bad Request</TITLE>'
   Say '</HEAD><BODY>'
   Say '<H1>Bad Request</H1>'
-  Say '<P>The query string is malformed:' Reason(code, detail)'.</P>'
+  Say '<P>The query string is malformed:' Html(Reason(code, detail))'.</P>'
   Say '<HR>'
   Say Env(server_signature)
   Say '</BODY></HTML>'
@@ -179,7 +194,7 @@ Exit
 
 --------------------------------------------------------------------------------
 -- ConfigError: Return 500 when REXXHTTP_ARGPOLICY is set to an unknown value --
---   This is an operator configuration error, not a client error.            --
+--   This is an operator configuration error, not a client error.             --
 --------------------------------------------------------------------------------
 
 ConfigError:
@@ -192,7 +207,7 @@ ConfigError:
   Say '</HEAD><BODY>'
   Say '<H1>Internal Server Error</H1>'
   Say '<P>Server misconfiguration: unknown REXXHTTP_ARGPOLICY value' -
-      '"'detail'".</P>'
+      '"'Html(detail)'".</P>'
   Say '<HR>'
   Say Env(server_signature)
   Say '</BODY></HTML>'
@@ -243,7 +258,7 @@ ConfigFailure:
     Say "Status: 500 Internal Server Error"
     Say "Content-type: text/html; charset=utf-8"
     Say
-    Say reason
+    Say Html(reason)
   End
   Call LogError .Array~of(reason)
 Exit

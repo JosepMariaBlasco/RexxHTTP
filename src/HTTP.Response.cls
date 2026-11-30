@@ -137,7 +137,7 @@
   committed = .true
 
 --------------------------------------------------------------------------------
--- COMMITTED / COMMITTING -- read-only state flags                           --
+-- COMMITTED / COMMITTING -- read-only state flags                            --
 --------------------------------------------------------------------------------
 --
 -- committed  is .true once the headers have been emitted (end of commit).
@@ -194,7 +194,7 @@
   Return parts~makeString("Line","-")
 
 --------------------------------------------------------------------------------
--- REJECTCONTROLCHARS -- Fail fast on CR/LF (or any control char) at the       --
+-- REJECTCONTROLCHARS -- Fail fast on CR/LF (or any control char) at the      --
 -- origin, before a value reaches headers/cookies/commit.                     --
 --------------------------------------------------------------------------------
 --

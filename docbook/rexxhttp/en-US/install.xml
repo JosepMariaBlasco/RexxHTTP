@@ -75,7 +75,7 @@ rexx install
 </programlisting>
 
 <para>It first checks the prerequisites (that the &Rexx; interpreter is
-version 5.3.0 r13572 or later, and that the tools it needs are present), then
+version 5.3.0 r13704 or later, and that the tools it needs are present), then
 shows what it is about to do and asks for confirmation before changing anything.
 When the installation is finished, it prints an address for you to open and
 confirm the result works. On Linux and Windows that is
@@ -163,8 +163,8 @@ manual step left to the user.</para>
 the Rexx program listings it serves. The highlighter is part of the
 <application>Rexx
 Parser</application>,<footnote><para><ulink url="https://rexx.epbcn.com/rexx-parser/">https://rexx.epbcn.com/rexx-parser/</ulink></para></footnote>
-which &Rexx; carries: from 5.3.0 r13572, the minimum RexxHTTP requires, the
-&Rexx; installation puts <filename>parser.cls</filename> and a
+which &Rexx; carries: since 5.3.0 r13572 (RexxHTTP requires r13704 or
+later), the &Rexx; installation puts <filename>parser.cls</filename> and a
 <filename>parser</filename> directory beside it in its
 <filename>bin</filename> directory. There is nothing to install
 separately.</para>
@@ -199,7 +199,7 @@ whole montage serves a request.</para>
 <indexterm><primary>cgid module</primary></indexterm>
 <indexterm><primary>actions module</primary></indexterm>
 
-<para>RexxHTTP needs &Rexx; 5.3.0 r13572 or later and an Apache 2.4 server with the CGI
+<para>RexxHTTP needs &Rexx; 5.3.0 r13704 or later and an Apache 2.4 server with the CGI
 module (<literal>cgid</literal> or <literal>cgi</literal>) and the
 <literal>actions</literal> module enabled. Installing Apache and enabling those
 two modules is the subject of the next section; this one covers what has to be

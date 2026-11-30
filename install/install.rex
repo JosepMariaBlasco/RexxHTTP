@@ -39,7 +39,7 @@
     Exit 1
   End
 
-  -- RexxHTTP requires ooRexx 5.3.0 r13572 or later. Stop early on an
+  -- RexxHTTP requires ooRexx 5.3.0 r13704 or later. Stop early on an
   -- interpreter too old, before touching arguments or the system.
   If \RexxVersionOK() Then Do
     Say RexxVersionMsg()

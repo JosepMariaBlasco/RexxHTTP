@@ -1,7 +1,7 @@
 #!/usr/bin/env rexx
 /******************************************************************************/
 /*                                                                            */
-/* RexxHTTP.unitGroup - Pure unit tests for RexxHTTP classes                   */
+/* RexxHTTP.unitGroup - Pure unit tests for RexxHTTP classes                  */
 /* ========================================================================   */
 /*                                                                            */
 /* This file is part of the RexxHTTP package                                  */
@@ -16,17 +16,17 @@
 /* injected collaborators (stubs), which is what the end-to-end HTTP suite    */
 /* cannot do: there, every object is wired through the real request pipeline. */
 /*                                                                            */
-/* This group was opened to guard the HTTP.OutputStream / .response decoupling */
-/* (todo item [21]): the stream used to read the global .response inside       */
-/* flush, which made it untestable off the pipeline. init now takes the        */
-/* response as a second argument and exposes it, so a stub response can be      */
-/* injected here. Keep these tests pure: if a test needs Apache, it belongs in  */
-/* RexxHTTP.testGroup, not here.                                               */
+/* This group was opened to guard the HTTP.OutputStream / .response           */
+/* decoupling (todo item [21]): the stream used to read the global .response  */
+/* inside flush, which made it untestable off the pipeline. init now takes    */
+/* the response as a second argument and exposes it, so a stub response can   */
+/* be injected here. Keep these tests pure: if a test needs Apache, it        */
+/* belongs in RexxHTTP.testGroup, not here.                                   */
 /*                                                                            */
 /* Run standalone (from tests/):                                              */
 /*   PATH="framework:http:src:$PATH" rexx http/RexxHTTP.unitGroup             */
-/* or via the runner's unit mode:                                            */
-/*   rexx tests/http/RunHTTPTests.rex --unit                                 */
+/* or via the runner's unit mode:                                             */
+/*   rexx tests/http/RunHTTPTests.rex --unit                                  */
 /*                                                                            */
 /* Version history:                                                           */
 /*                                                                            */
@@ -50,11 +50,12 @@ Else
 ::Requires "HTTP.Cookie.cls"
 
 /******************************************************************************/
-/* StubResponse: a minimal stand-in for HTTP.Response, just enough for the     */
-/* OutputStream to talk to. It records whether flush consulted committed and    */
-/* whether it called commit, and lets a test preset the committed answer.       */
-/* This is the whole point of the decoupling: the stream now speaks to whatever */
-/* response it was handed, so a fake one is sufficient to test flush.            */
+/* StubResponse: a minimal stand-in for HTTP.Response, just enough for the    */
+/* OutputStream to talk to. It records whether flush consulted committed and  */
+/* whether it called commit, and lets a test preset the committed answer.     */
+/* This is the whole point of the decoupling: the stream now speaks to        */
+/* whatever response it was handed, so a fake one is sufficient to test       */
+/* flush.                                                                     */
 /******************************************************************************/
 ::Class StubResponse
 ::Method init
@@ -74,7 +75,7 @@ Else
 ::Attribute wasCommitted Get
 
 /******************************************************************************/
-/* The unit test group.                                                        */
+/* The unit test group.                                                       */
 /******************************************************************************/
 ::Class RexxHTTP.unitGroup Subclass ooTestCase Public
 
@@ -112,7 +113,7 @@ Else
 --------------------------------------------------------------------------------
 -- flush talks to the INJECTED response, not a global one.                    --
 -- With committed = .false, flush must consult committed and then call commit --
--- on the very object we handed in.                                          --
+-- on the very object we handed in.                                           --
 --------------------------------------------------------------------------------
 ::Method test_flush_commits_injected_response
   stub = .StubResponse~new(.false)          -- not yet committed
@@ -142,8 +143,8 @@ Else
 
 --------------------------------------------------------------------------------
 -- Two streams with two different injected responses stay independent: each   --
--- flush hits its OWN response. This is the isolation the global .response     --
--- made impossible.                                                          --
+-- flush hits its OWN response. This is the isolation the global .response    --
+-- made impossible.                                                           --
 --------------------------------------------------------------------------------
 ::Method test_injected_responses_are_per_instance
   stubA = .StubResponse~new(.false)
@@ -158,19 +159,19 @@ Else
 
 
 /******************************************************************************/
-/* HTTP.Cookie unit tests.                                                     */
+/* HTTP.Cookie unit tests.                                                    */
 /*                                                                            */
 /* Cookie was never coupled to the pipeline (it is a value class: name+value  */
 /* in, Set-Cookie string out), so it needed no decoupling -- only a home for  */
 /* pure tests, which the unit route now provides. These exercise the logic    */
-/* the HTTP fixtures only reach indirectly: RFC6265 name rules, CR/LF refusal  */
+/* the HTTP fixtures only reach indirectly: RFC6265 name rules, CR/LF refusal */
 /* in values (header-splitting defence, audit-core-20260725 §2.1), the        */
 /* __Host-/__Secure- prefix constraints, SameSite=None requiring Secure, and  */
 /* the makestring composition and its memoisation.                            */
 /*                                                                            */
-/* The class raises errors via Raise syntax 93.900 at RUN time (init, the      */
-/* setters, and checkconsistency inside makestring), so the negative cases use */
-/* assertRuntimeError with the offending code as a source string.             */
+/* The class raises errors via Raise syntax 93.900 at RUN time (init, the     */
+/* setters, and checkconsistency inside makestring), so the negative cases    */
+/* use assertRuntimeError with the offending code as a source string.         */
 /******************************************************************************/
 ::Class HTTP.Cookie.unitGroup Subclass ooTestCase Public
 
@@ -286,7 +287,7 @@ Else
     "SameSite=None with Secure renders")
 
 --------------------------------------------------------------------------------
--- max_age= validates its argument.                                          --
+-- max_age= validates its argument.                                           --
 --------------------------------------------------------------------------------
 ::Method test_max_age_rejects_non_whole
   self~assertRuntimeError(93.900, -

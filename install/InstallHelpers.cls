@@ -55,9 +55,9 @@
   Return msg
 
 /******************************************************************************/
-/* Minimum-version guard. RexxHTTP requires ooRexx 5.3.0 r13572 or later:     */
-/* that is the revision whose bin directory carries the Rexx Parser           */
-/* (parser.cls, r13570-r13572), which the viewers use to highlight. The       */
+/* Minimum-version guard. RexxHTTP requires ooRexx 5.3.0 r13704 or later,     */
+/* the trunk of 29 Nov 2026. Its bin directory carries the Rexx Parser        */
+/* (parser.cls, since r13570-r13572), which the viewers use to highlight. The */
 /* driver itself is a .rex, so a working interpreter is a given -- what is    */
 /* not given is that it is recent enough, so the check is on the VERSION,     */
 /* not on mere presence. Any version above 5.3.0 passes outright; 5.3.0       */
@@ -75,10 +75,10 @@
           + .RexxInfo~modification
   If version > 50300 Then Return .true
   If version < 50300 Then Return .false
-  Return .RexxInfo~revision >= 13572
+  Return .RexxInfo~revision >= 13704
 
 ::Routine RexxVersionMsg Public
-  msg = "ERROR: RexxHTTP requires ooRexx 5.3.0 r13572 or later; this is" -
+  msg = "ERROR: RexxHTTP requires ooRexx 5.3.0 r13704 or later; this is" -
         .RexxInfo~version "r" || .RexxInfo~revision"."                   -
         "Please upgrade the interpreter and try again."
   Return msg
@@ -104,7 +104,7 @@
 /*   serverRoot  -- "" or the path        (Windows only)                      */
 /*   zipUrl      -- "" or the URL          (Windows only, install only)       */
 /*   port        -- "" or a numeric string 1..65535 (the Apache Listen port)  */
-/*   user        -- 0 | 1   (Windows only; a user-level install with no        */
+/*   user        -- 0 | 1   (Windows only; a user-level install with no       */
 /*                  service and no elevation, rooted under the home)          */
 /******************************************************************************/
 ::Routine ParseArgs Public
@@ -202,19 +202,19 @@ BadArg:
 /* 600, and return its path ("" if it could not be created).                  */
 /*                                                                            */
 /* The installers build files in a temporary location and then install them   */
-/* into root-owned destinations. A FIXED name under /tmp is unsafe on a        */
-/* multi-user machine: any local user can pre-create that exact path as a      */
-/* symlink, the installer then writes THROUGH the link, and the privileged     */
-/* copy that follows plants attacker-controlled content in a root-owned file   */
-/* (CWE-377 / CWE-59). mktemp(1) creates the file itself, atomically, with an  */
-/* unguessable suffix and no world access, which closes the window: there is   */
-/* nothing to pre-create and nothing to race.                                  */
+/* into root-owned destinations. A FIXED name under /tmp is unsafe on a       */
+/* multi-user machine: any local user can pre-create that exact path as a     */
+/* symlink, the installer then writes THROUGH the link, and the privileged    */
+/* copy that follows plants attacker-controlled content in a root-owned file  */
+/* (CWE-377 / CWE-59). mktemp(1) creates the file itself, atomically, with an */
+/* unguessable suffix and no world access, which closes the window: there is  */
+/* nothing to pre-create and nothing to race.                                 */
 /*                                                                            */
-/* Note the mode: the file is 600, so a plain 'cp' that CREATES its            */
-/* destination would carry that mode over. Callers whose destination must be   */
-/* world-readable install it explicitly with 'install -m 644' rather than      */
-/* 'cp' -- see the call sites. Callers that overwrite an EXISTING file are     */
-/* unaffected, since cp keeps the destination's own mode.                      */
+/* Note the mode: the file is 600, so a plain 'cp' that CREATES its           */
+/* destination would carry that mode over. Callers whose destination must be  */
+/* world-readable install it explicitly with 'install -m 644' rather than     */
+/* 'cp' -- see the call sites. Callers that overwrite an EXISTING file are    */
+/* unaffected, since cp keeps the destination's own mode.                     */
 /******************************************************************************/
 ::Routine MakeTempFile Public
   Use Strict Arg prefix
@@ -293,11 +293,11 @@ BadArg:
 /******************************************************************************/
 /* RewriteListen: given an Apache "Listen ..." directive line and a port,     */
 /* return the line with its port replaced. Handles "Listen 80" (bare port)    */
-/* and "Listen 0.0.0.0:80" / "Listen [::]:80" (address:port) forms, keeping    */
+/* and "Listen 0.0.0.0:80" / "Listen [::]:80" (address:port) forms, keeping   */
 /* any address prefix and any trailing protocol word ("Listen 80 https").     */
-/* Leading whitespace is preserved. Shared by the installers so every platform */
-/* rewrites the directive the same way, wherever the Listen actually lives     */
-/* (httpd.conf on Windows, /etc/apache2/ports.conf on Debian/Ubuntu).         */
+/* Leading whitespace is preserved. Shared by the installers so every         */
+/* platform rewrites the directive the same way, wherever the Listen actually */
+/* lives (httpd.conf on Windows, /etc/apache2/ports.conf on Debian/Ubuntu).   */
 /******************************************************************************/
 ::Routine RewriteListen Public
   Use Strict Arg line, port
