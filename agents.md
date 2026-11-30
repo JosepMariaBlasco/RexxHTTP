@@ -22,9 +22,21 @@ builds the request/response objects, runs the rexxlet, and flushes the
 response. The response is buffered, which is what makes *lazy headers*
 possible — see below.
 
-The full specification is the manual in [`rexxhttp.pdf`](rexxhttp.pdf).
+The full specification is the manual (its sources are in
+[`docbook/rexxhttp/`](docbook/rexxhttp/)).
 **The manual is the spec; the code is the state.** When they disagree,
 that is a finding to report, not a thing to silently "fix".
+
+What this repository is not
+---------------------------
+
+It is the processor alone, for people who run their own Apache. The
+installers, the sample site, the examples and the source viewers live in
+[RexxHTTP for Education](https://github.com/JosepMariaBlasco/rexxhttp-education),
+which carries a verbatim copy of [`src/`](src/) and records which commit
+of this repository it was taken from. The dependency goes one way only:
+nothing here knows about Education, and nothing here may come to depend on
+it. A change to the processor is made here, never in that copy.
 
 The sources
 -----------
@@ -155,9 +167,6 @@ Environment
 -----------
 
 - **Minimum ooRexx version: 5.3.0 r13704.** Earlier versions are not supported.
-  From that revision ooRexx carries the Rexx Parser (`parser.cls` and its
-  `parser/` folder, in ooRexx's bin directory), which the viewers use to
-  highlight (`ParserComponent`, in `bin/src-viewer.cls`). No stand-alone Parser.
 - **Apache 2** with the `cgid` and `actions` modules.
 
 Line endings

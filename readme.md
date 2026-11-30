@@ -8,11 +8,13 @@ RexxHTTP is hosted on:
 - <https://github.com/JosepMariaBlasco/rexxhttp/> (releases only,
   documentation is partial due to the limitations of GitHub highlighting).
 
-The documentation copy at <https://rexx.epbcn.com/rexxhttp/> uses
-the Rexx Highlighter to display Rexx programs, and therefore has better
-highlighting. On the other hand, the copy at
-<https://github.com/JosepMariaBlasco/rexxhttp/>
-has version control, bug reporting, and all the features offered by GitHub.
+This is the processor on its own: the classes, the program that Apache
+runs, and their test suite. It has no installer and no sample site. If you
+want to learn, to teach, or just to try RexxHTTP on a clean machine, you want
+[RexxHTTP for Education](https://rexx.epbcn.com/rexxhttp-education/)
+(<https://github.com/JosepMariaBlasco/rexxhttp-education>): the same
+processor with installers for Windows, Linux and macOS, a sample site
+and examples you can read and run.
 
 What it is
 ----------
@@ -43,26 +45,22 @@ Download
 Requirements
 ------------
 
-- [ooRexx](https://www.oorexx.org/) 5.3.0 r13704 or later. It carries the
-  [Rexx Parser](https://rexx.epbcn.com/rexx-parser/), which highlights the
-  Rexx programs that the site shows.
+- [ooRexx](https://www.oorexx.org/) 5.3.0 r13704 or later.
 - [Apache](https://httpd.apache.org/) 2.4 or later,
   with `cgid` and `actions` enabled.
-- (Optional) [Pandoc](https://pandoc.org/), to
-  [render Markdown documents](bin/markdown.rxl) nicely.
-  Under Windows, Pandoc should be installed for all users.
 
 Installation
 ------------
 
-- Automated install, for clean machines: unzip
-  [the distribution package](rexxhttp-latest.zip)
-  in a directory of your choice, and open a console
-  terminal in the `install/` subdirectory (under Windows,
-  you have to open the console as an administrator;
-  under Linux, you will need the `sudo` password),
-  then type `install`.
-- Manual installation: please refer to [the manual](rexxhttp.pdf).
+By hand: you tell Apache which files are rexxlets, and that `RexxHTTP.rex`
+is the program that runs them. The manual's Installation chapter explains it
+(until the reference manual is published on its own, its source is
+[`docbook/rexxhttp/en-US/install.xml`](docbook/rexxhttp/en-US/install.xml),
+section "Installing by Hand"); [`tests/http/readme.md`](tests/http/readme.md)
+describes a complete working configuration, the one the test suite sets up.
+
+For an installer that does it all, see
+[RexxHTTP for Education](https://rexx.epbcn.com/rexxhttp-education/).
 
 Trying it in an AI assistant
 ----------------------------
@@ -83,27 +81,9 @@ the dead branches of the original (mod_rexx, OS/2, Microsoft IIS, the RSP page c
 are gone, and the documentation describes only what is actually verified
 against the code.
 
-Documentation
--------------
-
-The manual is in [rexxhttp.pdf](rexxhttp.pdf).
-
-Examples
---------
-
-You can also take a look at our [examples](examples/) (source
-code included).
-
 Repository layout
 -----------------
 
-- [`bin/`](bin/) — loadable Rexx served through the site: an example page
-  factory ([`HTML.Page.cls`](bin/HTML.Page.cls)), the Pandoc-aware Markdown
-  processor ([`markdown.rxl`](bin/markdown.rxl)), and the source viewer
-  ([`src-viewer.rxl`](bin/src-viewer.rxl)).
-- `css/` — CSS style sheets.
-- [`examples/`](examples/) — the examples.
-- `install/` — Installation files.
 - [`src/`](src/) — the processor and its classes
   ([`RexxHTTP.rex`](src/RexxHTTP.rex),
   [`HTTP.Request.cls`](src/HTTP.Request.cls),
@@ -111,6 +91,7 @@ Repository layout
   [`HTTP.OutputStream.cls`](src/HTTP.OutputStream.cls),
   [`HTTP.Cookie.cls`](src/HTTP.Cookie.cls)).
 - [`tests/`](tests/) — the RexxHTTP test suite and a copy of the ooRexx test framework.
+- `docbook/` — the sources of the manual.
 
 Some sites that use RexxHTTP
 ----------------------------

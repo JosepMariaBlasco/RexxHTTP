@@ -14,5 +14,5 @@ The RexxHTTP rexxlet processor and its classes.
   home for helper routines shared across rexxlets. Empty by design; a rexxlet
   loads it by absolute path anchored at `REXXHTTP_BASE` (see the file header).
 
-See [the manual](../rexxhttp.pdf) for details and
+See the manual for details and
 [the top-level readme](../readme.md) for an overview.

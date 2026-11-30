@@ -22,6 +22,7 @@
 /* 20260615         Add decoding methods                                      */
 /* 20261121         THROW instead of RAISE for SYNTAX; a configuration        */
 /*                  error is USER RexxHTTP.ConfigError, not SYNTAX 98.900     */
+/* 20261130         system_version answers 20261130                           */
 /*                                                                            */
 /******************************************************************************/
 
@@ -896,7 +897,7 @@
 
 ::Method system_version
   Use Strict Arg
-  Return "REXXHTTP/1.0 20260611"
+  Return "REXXHTTP/1.0 20261130"
 
 --------------------------------------------------------------------------------
 -- UNKNOWN                                                                    --
