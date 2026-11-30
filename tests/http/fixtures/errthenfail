@@ -1,5 +1,5 @@
 Use Arg request, response
--- Reproduces the double-pop bug (fixed v98): a rexxlet that calls error() -- which
+-- Reproduces the double-pop bug: a rexxlet that calls error() -- which
 -- pops .output on its own -- and THEN fails. Before the fix, the processor's
 -- Syntax handler popped a second time, .output fell to .NIL, and the handler
 -- died on its first Say (97.1), swallowing this division-by-zero entirely:

@@ -76,23 +76,21 @@
 
   -- Retrieve environment variables
 
-  content_length        = Env(content_length)
-  content_type          = Env(content_type  )
-  request_method        = Env(request_method)
+  content_length        = Env("CONTENT_LENGTH")
+  content_type          = Env("CONTENT_TYPE")
+  request_method        = Env("REQUEST_METHOD")
 
-  -- Transfer-Encoding arrives as an HTTP_ header, so the bare-name trick
-  -- (uninitialised symbol -> its own uppercase name) would read the wrong
-  -- variable; pass the HTTP_-prefixed literal explicitly. Needed to tell a
-  -- chunked POST (no CONTENT_LENGTH, body read to EOF) apart from a POST
-  -- with no body. See design-post-body-reading.md.
+  -- Transfer-Encoding arrives as an HTTP_ header. Needed to tell a chunked
+  -- POST (no CONTENT_LENGTH, body read to EOF) apart from a POST with no
+  -- body.
   transfer_encoding     = Env("HTTP_TRANSFER_ENCODING")
 
   -- Variables PATH_INFO, PATH_TRANSLATED, POST_STRING, QUERY_STRING,
   -- SCRIPT_NAME have to be calculated manually
 
-  path                  = Env(path_translated)
-  query_string          = Env(query_string   )
-  request_uri           = Env(request_uri    )
+  path                  = Env("PATH_TRANSLATED")
+  query_string          = Env("QUERY_STRING")
+  request_uri           = Env("REQUEST_URI")
 
   If .File~separator == "\" Then
     path                = path~translate("\","/")
@@ -151,7 +149,6 @@
   -- "/notas/c  .md". decodeURIComponent does the %xx-decoding without the "+"
   -- rule -- the correct decoder for a path -- and already lives in this class.
   -- ~uri and request_url are both built from requri, so both were affected.
-  -- See ref-decisiones.md "v99 -- decodeForm en el path".
   requri = self~decodeURIComponent(request_uri)
   -- REQUEST_URL (the self-referential URL: the client's own URL, PATH_INFO and
   -- query string peeled off) is built BELOW, after the Action document/tail cut
@@ -170,12 +167,11 @@
   -- request (document + tail fused) -- Apache's PATH_INFO smuggling. Re-run the
   -- same SysIsFile walk on the document axis (rawResourcePath) to split the
   -- resolved document from its trailing path, and OVERWRITE path_info with the
-  -- tail only -- "what you put after the resource you named". This happens
-  -- AFTER request_url read the raw path_info above, so request_url keeps its
-  -- established value while the path_info attribute ends up tail-only. Computed
+  -- tail only -- "what you put after the resource you named". request_url is
+  -- built further down, from this tail-only path_info. Computed
   -- here, once, like everything else: CGI has no persistent state to make a
   -- lazy cache meaningful. action_document is kept for reuse (path_translated
-  -- as document, a later round). Standard rexlets skip this: their handler axis
+  -- as document, a later round). Standard rexxlets skip this: their handler axis
   -- and document axis coincide, so the raw path_info is already tail-only.
   action_document = ""
   If action_request Then Do
@@ -289,15 +285,15 @@
   -- identically (MEASURED): CONTENT_LENGTH for a fixed-length body, chunked with
   -- CONTENT_LENGTH empty, or no body at all. We must DRAIN stdin for every one of
   -- them: an unread body leaves Apache blocked waiting for the CGI to consume it
-  -- (the same stall the POST drain fixed in v5). So the body read below is keyed
+  -- (the same stall the POST drain fixed). So the body read below is keyed
   -- on "carries a body", not on POST alone.
   --
-  -- Reading strategy, per the v96 measurements (design-post-body-reading.md):
+  -- Reading strategy, as measured:
   --   CONTENT_LENGTH present -> one blocking read (fast path).
   --   CONTENT_LENGTH absent + Transfer-Encoding: chunked -> read to EOF (Apache
   --     unwraps the chunks but cannot fill CONTENT_LENGTH mid-receive).
   --   neither -> empty body.
-  -- The chunked branch folded into "no body" was rejected in v96: it turns a
+  -- The chunked branch folded into "no body" was rejected: it turns a
   -- legitimate chunked request into silent data loss.
   --
   -- Where the ARGUMENTS come from is a SEPARATE decision (see below), and it is
@@ -313,13 +309,13 @@
 
   args = .stem~new
 
-  -- Argument source (v99 decision, PUT/DELETE): GET takes args from the query
+  -- Argument source (PUT/DELETE): GET takes args from the query
   -- string and POST from the body, as before. PUT and DELETE take args from the
   -- QUERY STRING too, and leave their body untouched as raw bytes in
   -- ~post_string for the rexxlet to interpret (it may be JSON, a binary
   -- resource, anything -- there is no universal convention that a PUT/DELETE
   -- body is form-urlencoded, so we do not presume to parse it). Only POST reads
-  -- its arguments from the body. See ref-decisiones.md "v99 -- PUT/DELETE".
+  -- its arguments from the body.
   If self~method == "POST" Then query = post_string
   Else                          query = self~query_string
 
@@ -346,7 +342,7 @@
     End
 
     Parse var token name"="value
-    -- Decode the NAME with the same decodeForm as the value (v11): a query
+    -- Decode the NAME with the same decodeForm as the value: a query
     -- string is application/x-www-form-urlencoded, where BOTH sides of
     -- each pair are percent-encoded and "+" means space. Decoding only
     -- the value was a parity bug: arg("user name") could not find a
@@ -370,7 +366,7 @@
     End
 
     i = i + 1
-    args[i,"NAME"]  = name                    -- decoded name (v11), as the rexxlet sees it
+    args[i,"NAME"]  = name                    -- decoded name, as the rexxlet sees it
     args[i,"VALUE"] = self~decodeForm(value)
     args[key]       = i                        -- search key is uppercased
     nargs           = i
@@ -385,8 +381,7 @@
 --   Read stdin to EOF in 8 K blocks. Used only for a chunked POST, where     --
 --   Apache hands us the reassembled body but no CONTENT_LENGTH.              --
 --                                                                            --
---   Two ooRexx facts govern this (both MEASURED, see                         --
---   design-post-body-reading.md):                                            --
+--   Two ooRexx facts govern this (both MEASURED):                            --
 --     - ~chars returns 0 on a pipe even with data pending, so it is useless  --
 --       as a loop guard here.                                                --
 --     - CharIn(,,n) blocks until n bytes OR EOF; it never returns short on a --
@@ -410,8 +405,8 @@
 -- CARRIESBODY (private): whether this method can carry a request body that   --
 --   we must drain from stdin. POST, PUT and DELETE do; GET (and everything   --
 --   else) does not. Draining is mandatory for all three even when we do not  --
---   parse the body as arguments -- an unread body stalls Apache (v5 stdin    --
---   drain). "|" does not short-circuit in ooRexx, but there is no guard      --
+--   parse the body as arguments -- an unread body stalls Apache.             --
+--   "|" does not short-circuit in ooRexx, but there is no guard              --
 --   dependency here (three independent equality tests), so it is correct and --
 --   clear.                                                                   --
 --------------------------------------------------------------------------------
@@ -454,11 +449,11 @@
     i = i + 1
     cookies[i,"NAME"]  = name
     cookies[i,"VALUE"] = value
-    -- First-wins by name (v11): if two cookies share a name, the
+    -- First-wins by name: if two cookies share a name, the
     -- browser sends the most specific path first, and established
     -- server practice keeps the first. Positional cookie(n) still
     -- sees them all; only the by-name lookup is pinned to the first.
-    -- (Lookup stays case-sensitive: no upper of the key, as in v10.)
+    -- (Lookup stays case-sensitive: no upper of the key.)
     If \cookies~hasindex(name) Then cookies[name] = i
     ncookies           = i
   End
@@ -566,7 +561,7 @@
 -- TRANSFER_ENCODING                                                          --
 --   The HTTP_TRANSFER_ENCODING header, read at init. "chunked" here (with an --
 --   empty CONTENT_LENGTH) is the discriminator that tells process_args to    --
---   read the POST body to EOF. See design-post-body-reading.md.              --
+--   read the POST body to EOF.                                               --
 --------------------------------------------------------------------------------
 
 ::Attribute transfer_encoding Get
@@ -581,7 +576,7 @@
 --     cookie(s,Exists)       --> If there is a cookie named s then 1 else 0  --
 --                            Similarly with Omitted                          --
 --     cookie(n,Name)         --> name of nth cookie                          --
---     cookie(n,Value)        --> value of nth arg                            --
+--     cookie(n,Value)        --> value of nth cookie                         --
 --------------------------------------------------------------------------------
 
 ::Method cookie
@@ -732,7 +727,7 @@
 --   the openable, document-on-disk path callers actually want. So this is    --
 --   deliberately not exposed: it can return a value readLines cannot open    --
 --   (".../doc.mtx/x/y", ".../sub/"). Public code wanting the document reads  --
---   ~filename, which since the v79 disk-axis reorder always names the        --
+--   ~filename, which always names the                                        --
 --   document (script_filename names the PROCESSOR). Kept private, and named  --
 --   for what it is (a raw resource path), to make that contract clear.       --
 --                                                                            --
@@ -747,8 +742,8 @@
 --     REXXHTTP_URLBASE  the zone's URL prefix; "*" means "no prefix"         --
 --                       (docroot or a plain subdir), "/ext" means aliased.   --
 --   Apache stacks a REDIRECT_ prefix per internal redirect, so the pair for  --
---   the RESOURCE sits at the DEEPEST populated level (see the design note    --
---   design-rexxlet-as-action.md). The rule, once the deepest pair is read:   --
+--   the RESOURCE sits at the DEEPEST populated level.                        --
+--   The rule, once the deepest pair is read:                                 --
 --     rel  = REQUEST_URI (query string stripped) with urlbase peeled off     --
 --     file = base || rel                                                     --
 --                                                                            --
@@ -798,8 +793,7 @@
   -- PATH (decodeURIComponent: "+" is a literal plus, %xx decoded), matching the
   -- requri decode in init. The urlbase peel above runs on the RAW prefix, which
   -- an operator's SetEnv never percent-encodes, so peeling before decoding is
-  -- safe and keeps the prefix comparison exact. See ref-decisiones.md
-  -- "v99 -- rawResourcePath".
+  -- safe and keeps the prefix comparison exact.
   rel = self~decodeURIComponent(rel)
 
   -- The path joins the on-disk base and a tail taken from the URL, so it
@@ -874,7 +868,7 @@
   -- URL are both in URL space. normBase is a LOCAL copy: translating the
   -- Exposed `base` in place would mutate the instance variable, so a later
   -- ~RexxHTTP_DIR (and rawResourcePath, which reads `base`) would see "/"
-  -- where the native separator belongs. Windows only. See §3.5.
+  -- where the native separator belongs. Windows only.
   file = script_filename
   normBase = base
   If sep == "\" Then Do
@@ -923,7 +917,7 @@
   -- was in the PREVIOUS request's subprocess_env, and HTTP_* are not
   -- materialised until the CGI handler runs, i.e. only in the final request.
   -- So for an HTTP_* name the fallback looks up a name Apache never creates,
-  -- and one branch behaves exactly as two did. See ref-decisiones "v113".
+  -- and one branch behaves exactly as two did.
   If \envvars~hasindex(message) Then Do
     val = Env(message)
     If val = "" Then val = Env("REDIRECT_"message)
@@ -946,11 +940,6 @@
 --------------------------------------------------------------------------------
 
 ::Attribute uri Get
-
---------------------------------------------------------------------------------
--- RexxHTTP_URL                                                               --
---   URL of the RexxHTTP package, or "" if RexxHTTP is not reachable          --
---------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
 -- RexxHTTP_DIR                                                               --
@@ -1012,7 +1001,7 @@
   -- both in URL space. normBase is a LOCAL copy: translating the Exposed
   -- `base` in place would mutate the instance variable, so a later
   -- ~RexxHTTP_DIR (and rawResourcePath, which reads `base`) would see "/"
-  -- where the native separator belongs. Windows only. See §3.5.
+  -- where the native separator belongs. Windows only.
   file = filename
   normBase = base
   If sep == "\" Then Do

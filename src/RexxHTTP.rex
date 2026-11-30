@@ -79,7 +79,7 @@
     -- and it is our buffer if and only if it isA HTTP.OutputStream. The
     -- FINALLY clause below decides whether to pop by asking that question --
     -- so error(), which pops on its own, can never desynchronise a flag from
-    -- the real stack state (the v97 double-pop bug). current is a READ, not
+    -- the real stack state (the double-pop bug). current is a READ, not
     -- a pop, and on an un-redirected stack it returns STDOUT (a .Stream),
     -- never .NIL, so the test is safe to ask in any state.
    .output~destination(bufferedOutput)
@@ -130,7 +130,7 @@
 -- mentioned the name (e.g. ?doc=RexxHTTP.rex returned a spurious 404 over a
 -- valid rexxlet). We do not care about the handler's NAME, only whether ANY
 -- Action redirect brought us here, so an emptiness test is exactly right and
--- is immune to the query string. See ref-decisiones.md "v99 -- Direct()".
+-- is immune to the query string.
 Direct: Return Env("REDIRECT_HANDLER") == ""
 
 --------------------------------------------------------------------------------
@@ -161,10 +161,10 @@ NotFound:
   Say '<TITLE>404 Not Found</TITLE>'
   Say '</HEAD><BODY>'
   Say '<H1>Not Found</H1>'
-  Say '<P>The requested URL' Html(Env(request_uri)) -
+  Say '<P>The requested URL' Html(Env("REQUEST_URI")) -
       'was not found on this server.</P>'
   Say '<HR>'
-  Say Env(server_signature)
+  Say Env("SERVER_SIGNATURE")
   Say '</BODY></HTML>'
 Exit
 
@@ -188,7 +188,7 @@ BadRequest:
   Say '<H1>Bad Request</H1>'
   Say '<P>The query string is malformed:' Html(Reason(code, detail))'.</P>'
   Say '<HR>'
-  Say Env(server_signature)
+  Say Env("SERVER_SIGNATURE")
   Say '</BODY></HTML>'
 Exit
 
@@ -209,7 +209,7 @@ ConfigError:
   Say '<P>Server misconfiguration: unknown REXXHTTP_ARGPOLICY value' -
       '"'Html(detail)'".</P>'
   Say '<HR>'
-  Say Env(server_signature)
+  Say Env("SERVER_SIGNATURE")
   Say '</BODY></HTML>'
   Call LogError .Array~of("Server misconfiguration: unknown" -
     "REXXHTTP_ARGPOLICY value """detail"""")
@@ -338,7 +338,7 @@ ErrorPage:
     -- of more code on the most delicate path in the processor. The error
     -- and its failing line DO reach the client, so nothing fails silently,
     -- and a rexxlet that commits by hand has already opted out of the
-    -- buffered model. See ref-decisiones.md (v95).
+    -- buffered model.
     If \.response~committed, \.response~committing Then Do
      .response~content_type = "text/plain; charset=utf-8"
      .response~status       = "500 Internal Server Error"
@@ -362,7 +362,7 @@ ErrorPage:
 
   -- Extract program name and sanitize it to avoid showing
   -- too much details about our internals
-  document_root = Env(document_root)
+  document_root = Env("DOCUMENT_ROOT")
   program_name  = error~program
   -- On Windows the program's name carries the native separator and
   -- DOCUMENT_ROOT Apache's "/", and the file system ignores case: compare
@@ -424,7 +424,7 @@ Exit
 -- report is lost unless it is also logged. With REXXHTTP_LOGERRORS set to 1
 -- (or yes, true, on, in any case), the report is also written to stderr,
 -- which the server logs: Apache's error.log, Tomcat's log. The variable is
--- resolved as request~unknown resolves (invariant 2): its own name, and
+-- resolved as request~unknown resolves: its own name, and
 -- REDIRECT_ plus its name when that is empty. Unset, nothing is logged, as
 -- before. Every line starts with "RexxHTTP:", the first one names the
 -- request.

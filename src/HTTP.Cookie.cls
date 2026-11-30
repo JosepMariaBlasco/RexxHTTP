@@ -20,6 +20,8 @@
 /*                  By default, it looks in the environment variable pool.    */
 /* 20260611    1.0  Global refactor, switch to Apache license                 */
 /* 20261121         THROW instead of RAISE for SYNTAX                         */
+/* 20261130         max_age= stores plain digits (5.0, 1E2 gave an invalid    */
+/*                  Max-Age)                                                  */
 /*                                                                            */
 /******************************************************************************/
 
@@ -35,7 +37,7 @@
 -- name  must conform to RFC6265: ASCII non-control characters, none of the   --
 --       separators ()<>@,;:\"/[]?={} space tab, and may not begin with "$".  --
 --       A leading __Host- or __Secure- prefix is recognised and enforced at  --
---       makestring time (see CHECKPREFIX).                                   --
+--       makestring time (see CHECKCONSISTENCY).                              --
 -- value any string. No encoding is performed here; the caller is responsible --
 --       for percent-encoding if the value carries reserved characters.       --
 --------------------------------------------------------------------------------
@@ -50,10 +52,10 @@
 
   -- Same control-character rule as the name (see rejectcontrolchars): a
   -- cookie value with an unencoded CR/LF is as capable of splitting the
-  -- Set-Cookie header as an unvalidated response header (audit-core-
-  -- 20260725.md §2.1). The class comment above says encoding is the
-  -- caller's job; this does not encode anything, it only refuses the one
-  -- byte range that can corrupt the response, at the line that set it.
+  -- Set-Cookie header as an unvalidated response header. The class comment
+  -- above says encoding is the caller's job; this does not encode anything,
+  -- it only refuses the one byte range that can corrupt the response, at
+  -- the line that set it.
   self~rejectcontrolchars("Cookie value", value)
 
   -- Defaults: a session cookie (no Max-Age), not secure, not HttpOnly,
@@ -80,10 +82,10 @@
 ::Method validatename Private
   Use Strict Arg n
 
-  If n == "" Then Error("Cookie name may not be the null string")
+  If n == "" Then Call Error "Cookie name may not be the null string"
 
   If n~left(1) == "$" Then
-    Error("Cookie name may not begin with '$'")
+    Call Error "Cookie name may not begin with '$'"
 
   -- Separators forbidden by RFC6265, plus control chars and whitespace.
   -- Both the double-quote (22x) and the backslash (5Cx) are among them;
@@ -92,11 +94,11 @@
   Do i = 1 To n~length
     c = n~substr(i,1)
     If c~c2d < 32 | c~c2d == 127 Then
-      Error("Cookie name contains a control character")
+      Call Error "Cookie name contains a control character"
     If c~c2d > 127 Then
-      Error("Cookie name contains a non-ASCII character")
+      Call Error "Cookie name contains a non-ASCII character"
     If separators~pos(c) > 0 Then
-      Error("Cookie name contains the forbidden character '"c"'")
+      Call Error "Cookie name contains the forbidden character '"c"'"
   End
 
   Return
@@ -114,7 +116,7 @@
   Do i = 1 To s~length
     c = s~substr(i,1)
     If c~c2d < 32 | c~c2d == 127 Then
-      Error(label "contains a control character (0x"c~c2x") at position" i)
+      Call Error label "contains a control character (0x"c~c2x") at position" i
   End
   Return
 
@@ -158,7 +160,9 @@
 --------------------------------------------------------------------------------
 -- MAX_AGE / MAX_AGE=                                                         --
 -- A whole number of seconds. Negative => session cookie (attribute omitted). --
--- Zero => the cookie is deleted by the user agent.                           --
+-- Zero => the cookie is deleted by the user agent. Stored as plain digits:   --
+-- 5.0, 1E2 or " 5 " are whole numbers for Rexx, but Max-Age=5.0 is not a     --
+-- valid attribute, and a browser that ignores it keeps a session cookie.     --
 --------------------------------------------------------------------------------
 
 ::Method max_age
@@ -169,8 +173,8 @@
   Expose max_age cachedstring
   Use Strict Arg seconds
   If \seconds~datatype("Whole") Then
-    Error("Max-Age must be a whole number of seconds")
-  max_age = seconds
+    Call Error "Max-Age must be a whole number of seconds"
+  max_age = seconds~trunc
   cachedstring = .nil
   Return
 
@@ -185,7 +189,7 @@
 ::Method "secure="
   Expose secure cachedstring
   Use Strict Arg val
-  If val \== 0, val \== 1 Then Error("Secure must be 0 or 1")
+  If val \== 0, val \== 1 Then Call Error "Secure must be 0 or 1"
   secure = val
   cachedstring = .nil
   Return
@@ -201,7 +205,7 @@
 ::Method "httponly="
   Expose httponly cachedstring
   Use Strict Arg val
-  If val \== 0, val \== 1 Then Error("HttpOnly must be 0 or 1")
+  If val \== 0, val \== 1 Then Call Error "HttpOnly must be 0 or 1"
   httponly = val
   cachedstring = .nil
   Return
@@ -226,7 +230,7 @@
     When "STRICT" Then samesite = "Strict"
     When "LAX"    Then samesite = "Lax"
     When "NONE"   Then samesite = "None"
-    Otherwise          Error("SameSite must be Strict, Lax or None")
+    Otherwise          Call Error "SameSite must be Strict, Lax or None"
   End
 
   cachedstring = .nil
@@ -243,23 +247,23 @@
 
   -- SameSite=None requires Secure (RFC6265bis; browsers reject otherwise).
   If samesite == "None", secure \== 1 Then
-    Error("SameSite=None requires Secure")
+    Call Error "SameSite=None requires Secure"
 
   -- __Secure- prefix: must be Secure. Prefix match is case-insensitive,
   -- mirroring browser behaviour (__SeCuRe- is treated as __Secure-).
   If name~left(9)~upper == "__SECURE-" Then Do
     If secure \== 1 Then
-      Error("__Secure- prefixed cookies require Secure")
+      Call Error "__Secure- prefixed cookies require Secure"
   End
 
   -- __Host- prefix: must be Secure, Path=/, and no Domain.
   If name~left(7)~upper == "__HOST-" Then Do
     If secure \== 1 Then
-      Error("__Host- prefixed cookies require Secure")
+      Call Error "__Host- prefixed cookies require Secure"
     If domain \== "" Then
-      Error("__Host- prefixed cookies may not set Domain")
+      Call Error "__Host- prefixed cookies may not set Domain"
     If path \== "/" Then
-      Error("__Host- prefixed cookies require Path=/")
+      Call Error "__Host- prefixed cookies require Path=/"
   End
 
 --------------------------------------------------------------------------------

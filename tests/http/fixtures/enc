@@ -5,6 +5,7 @@ response~content_type = "text/plain"
 Say "html="response~encodeHTML('a<b>&"x"'"'")
 Say "uric="response~encodeURIComponent("a b&c=d/e~z")
 Say "uri="response~encodeURI("http://a/b?x=1&y=2 z")
+Say "uri2="response~encodeURI("a|b"||"7f"x||"c")
 Say "form="response~encodeForm("a b&c~d*e")
 -- Decoders via the request instance accessor.
 Say "duric="request~decodeURIComponent("a+b%20c")

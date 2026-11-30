@@ -2,7 +2,7 @@ Use Arg request, response
 response~content_type = "text/plain"
 
 -- "LINEAS" begins with L, so it must now be accepted silently as LINES --
--- same first-letter convention as arg()/cookie() (ref-decisiones.md).
+-- same first-letter convention as arg()/cookie().
 -- Before this fix, arrayout used abbrev() on the full word and REJECTED
 -- this (not a prefix of "LINES"); that stricter check is gone now that
 -- arrayout follows the same rule as arg()/cookie().

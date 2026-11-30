@@ -21,7 +21,7 @@ Say "plain_bracket=["request["myplain"]"]"
 Say "under_msg=["request~_myvar"]"
 Say "under_bracket=["request["_myvar"]"]"
 
--- v113: the HTTP_ pool is gone. A client header resolves through the SAME
+-- The HTTP_ pool is gone. A client header resolves through the SAME
 -- single branch as everything else, both ways. Asserted non-empty rather
 -- than by value, so the test does not pin curl's version string.
 Say "hdr_msg=["request~http_user_agent"]"

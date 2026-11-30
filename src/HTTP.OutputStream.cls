@@ -37,8 +37,7 @@
 
   Parse Value Date("S") Time() With y +4 m +2 d time
   -- QUERY DATETIME answers in US format, mm-dd-yy, like a real Stream does;
-  -- QUERY TIMESTAMP in yyyy-mm-dd. (The day and the two-digit year were
-  -- transposed here until v123, so DATETIME read mm-yy-dd.)
+  -- QUERY TIMESTAMP in yyyy-mm-dd.
   datetime  = m"-"d"-"Right(y,2) time
   timestamp = y"-"m"-"d time
 
@@ -87,8 +86,7 @@
 *                            Supplier, equally empty -- a StreamSupplier can   *
 *                            only be built over a genuinely readable stream.)  *
 *                                                                              *
-* Before v123 arrayin/makearray/supplier raised notready here. See             *
-* ref-decisiones.md.                                                           *
+* arrayin, makearray and supplier used to raise notready here.                 *
 *******************************************************************************/
 
 ::Method arrayin
@@ -153,7 +151,7 @@
   -- Before this, arrayout was the only output method that would append to the
   -- buffer even when the underlying stream was not READY. The class convention
   -- is 0 on success, 1 on a state error (a uniform flag, deliberately simpler
-  -- than .Stream's residual-line count). See audit §3.8.
+  -- than .Stream's residual-line count).
   If state \== "READY" Then Return 1
 
   -- Line separator is this class's own eol (LF, the HTTP body convention set
@@ -256,8 +254,8 @@
 --
 -- Discards any buffered output that has not yet been flushed. Used by
 -- HTTP.Response~error and ~redirect to clear a half-built body before
--- emitting an error or redirect response, mirroring the rexxlet model's
--- implicit buffer reset. Has no effect on already-flushed (committed)
+-- emitting an error or redirect response, as sendError and
+-- sendRedirect do in the Java Servlet API. Has no effect on already-flushed (committed)
 -- output: bytes that have left the buffer cannot be recalled.
 --
 

@@ -1,7 +1,7 @@
 Use Arg request, response
 
 -- Extra whitespace in the header key: leading, trailing, and multiple internal
--- blanks must all collapse to the same CONTENT-TYPE slot (v104 -- Space added
+-- blanks must all collapse to the same CONTENT-TYPE slot (Space added
 -- before the translate). Mike C.'s contract: the comparison is caseless and
 -- strips outer blanks; internal blanks collapse because no CGI variable name
 -- carries a "--". This fixture drives the four key-normalising paths with

@@ -1,6 +1,6 @@
 Use Arg request, response
 response~content_type = "text/plain"
--- The two self/resolved URL values that v76 renamed and swapped:
+-- The two self/resolved URL values that were renamed and swapped:
 --   request_url  - self-referential URL (client's own URL, PATH_INFO and
 --                  query string peeled off), computed in init.
 --   script_name  - RFC 3875 SCRIPT_NAME (resolved resource, disk->URL from
@@ -12,7 +12,7 @@ response~content_type = "text/plain"
 Say "request_url=["request~request_url"]"
 Say "script_name=["request~script_name"]"
 
--- §3.5 regression guard: script_name and document_uri must NOT mutate the
+-- Regression guard: script_name and document_uri must NOT mutate the
 -- instance variable `base` (they translate a LOCAL normBase now). Emit
 -- ~RexxHTTP_DIR (which returns base) before and after invoking both, so a
 -- test can assert it is unchanged. On Windows the old code left the second

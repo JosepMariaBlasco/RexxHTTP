@@ -260,7 +260,7 @@
   self~assertTrue(\found, label)
 
 /******************************************************************************/
-/* httpGetCookie: GET with a raw "Cookie:" request header (v11). A cookie jar */
+/* httpGetCookie: GET with a raw "Cookie:" request header. A cookie jar       */
 /* cannot carry two cookies of the same name, but a browser sends them as a   */
 /* single header "name=A; name=B"; this helper reproduces that exactly, for   */
 /* the first-wins duplicate test.                                             */
@@ -275,7 +275,7 @@
 
 /******************************************************************************/
 /* httpPostChunked: POST with Transfer-Encoding: chunked and NO               */
-/* Content-Length (v99). curl chunks the body when the explicit header is     */
+/* Content-Length. curl chunks the body when the explicit header is           */
 /* present; Apache unwraps it and hands the reassembled body to the CGI on    */
 /* stdin with CONTENT_LENGTH empty -- the case readBodyToEOF exists for.      */
 /* Verbatim body, Content-Type application/x-www-form-urlencoded.             */
@@ -297,7 +297,7 @@
 
 /******************************************************************************/
 /* httpVerb: perform an arbitrary-method request (PUT, DELETE, ...) with an   */
-/* optional urlencoded body (v99). -X sets the method; --data sends the body  */
+/* optional urlencoded body. -X sets the method; --data sends the body        */
 /* with a fixed Content-Length, exactly like httpPost. An empty data string   */
 /* sends no body. Used to exercise the PUT/DELETE argument/body contract.     */
 /******************************************************************************/

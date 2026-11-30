@@ -3,7 +3,7 @@ response~content_type = "text/plain"
 
 -- "Nonsense" begins with N, so both arg() and cookie() must accept it
 -- silently as "Name" -- this is the ARG() BIF convention (first letter
--- only counts), not a validation bug. See ref-decisiones.md.
+-- only counts), not a validation bug.
 Say "arg_nonsense_as_name=["request~arg("who","Nonsense")"]"
 Say "cookie_nonsense_as_name=["request~cookie("session","Nonsense")"]"
 

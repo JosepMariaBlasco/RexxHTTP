@@ -1,10 +1,10 @@
 Use Arg request, response
 response~content_type = "text/plain"
 
--- §3.8 / v110 regression guard: the three output methods of HTTP.OutputStream
+-- Regression guard: the three output methods of HTTP.OutputStream
 -- (charout, lineout, arrayout) must refuse to write when the underlying stream
 -- is not READY, returning 1 (the class's uniform error flag, 0 on success) and
--- leaving the buffer untouched. arrayout was the gap v110 closed: before it, it
+-- leaving the buffer untouched. arrayout was the gap: before the guard, it
 -- was the only output method that appended to the buffer regardless of state.
 --
 -- A .Stream that has never been opened reports state UNKNOWN (not READY), so we

@@ -1,6 +1,6 @@
 Use Arg request, response
 response~content_type = "text/plain"
--- Probe for the chunked POST body reading (design-post-body-reading.md).
+-- Probe for the chunked POST body reading.
 -- Reports the transfer_encoding discriminator and the args parsed from the
 -- body, so a test can prove the body was read to EOF (no CONTENT_LENGTH) and
 -- reassembled in order.

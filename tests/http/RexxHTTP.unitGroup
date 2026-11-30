@@ -17,7 +17,7 @@
 /* cannot do: there, every object is wired through the real request pipeline. */
 /*                                                                            */
 /* This group was opened to guard the HTTP.OutputStream / .response           */
-/* decoupling (todo item [21]): the stream used to read the global .response  */
+/* decoupling: the stream used to read the global .response                   */
 /* inside flush, which made it untestable off the pipeline. init now takes    */
 /* the response as a second argument and exposes it, so a stub response can   */
 /* be injected here. Keep these tests pure: if a test needs Apache, it        */
@@ -165,7 +165,7 @@ Else
 /* in, Set-Cookie string out), so it needed no decoupling -- only a home for  */
 /* pure tests, which the unit route now provides. These exercise the logic    */
 /* the HTTP fixtures only reach indirectly: RFC6265 name rules, CR/LF refusal */
-/* in values (header-splitting defence, audit-core-20260725 §2.1), the        */
+/* in values (header-splitting defence), the                                  */
 /* __Host-/__Secure- prefix constraints, SameSite=None requiring Secure, and  */
 /* the makestring composition and its memoisation.                            */
 /*                                                                            */
@@ -292,6 +292,21 @@ Else
 ::Method test_max_age_rejects_non_whole
   self~assertRuntimeError(93.900, -
     'c = .HTTP.Cookie~new("k", "v"); c~max_age = "soon"')
+
+::Method test_max_age_is_stored_as_plain_digits
+  -- 5.0, 1E2 and " 5 " are whole numbers for Rexx, but only plain digits make
+  -- a valid Max-Age: a browser ignores the attribute otherwise, and the
+  -- cookie silently becomes a session cookie.
+  c = .HTTP.Cookie~new("k", "v")
+  c~max_age = "5.0"
+  self~assertSame("k=v; Max-Age=5", c~makestring, "5.0 renders as 5")
+  self~assertSame("5", c~max_age, "the getter answers plain digits too")
+  c~max_age = "1E2"
+  self~assertSame("k=v; Max-Age=100", c~makestring, "1E2 renders as 100")
+  c~max_age = " 5 "
+  self~assertSame("k=v; Max-Age=5", c~makestring, "blanks are dropped")
+  c~max_age = -1
+  self~assertSame("k=v", c~makestring, "negative is still a session cookie")
 
 --------------------------------------------------------------------------------
 -- Memoisation: makestring caches, and a setter invalidates the cache.        --

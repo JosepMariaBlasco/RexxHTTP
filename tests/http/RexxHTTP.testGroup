@@ -44,7 +44,7 @@ Else
 /* Class-level configuration: base URL and the path under which the fixture   */
 /* rexxlets are served. Both are overridable from the environment so the      */
 /* runner can point the suite at whatever deployment it set up. Defaults      */
-/* match the v4 montage (fixtures deployed under /test/).                     */
+/* match the montage (fixtures deployed under /test/).                        */
 /******************************************************************************/
 
 ::Attribute baseURL     Class
@@ -69,7 +69,7 @@ Else
 
 /******************************************************************************/
 /* Hello world: the smoke test. Status, content type, body, and the LF body   */
-/* convention (no CR in the body — the v4 eol sanitation).                    */
+/* convention (no CR in the body).                                            */
 /******************************************************************************/
 
 ::Method test_hola_status_200
@@ -88,7 +88,7 @@ Else
     "hola sets Content-Type text/plain")
 
 ::Method test_hola_body_is_lf
-  -- The HTTP body uses LF, not CRLF (v4: body eol fixed to '0a'x). The raw
+  -- The HTTP body uses LF, not CRLF (body eol fixed to '0a'x). The raw
   -- body as curl received it must not contain a CR before the newline.
   r = self~httpGet(self~url("hola"))
   self~assertNotContains(r~entry("body"), "0D"x, -
@@ -110,8 +110,7 @@ Else
 /* message is not a plain identifier, so it can carry a space where a bare    */
 /* attribute name never could -- this is a real, separate way in, not just    */
 /* the bracket form in disguise. All three must resolve to the SAME slot,     */
-/* whichever of dash/underscore/space separates the words (audit-core-        */
-/* 20260725.md 2.6, plus the space enhancement on top of the audit's fix).    */
+/* whichever of dash/underscore/space separates the words.                    */
 /* Two symptoms to rule out per separator: the type staying at the text/plain */
 /* default (dead write, wrong slot), and a second, stray Content-Type-shaped  */
 /* header line alongside the real one.                                        */
@@ -175,7 +174,7 @@ Else
     "quoted-message space-separator key")
 
 ::Method test_bracket_extra_whitespace_sets_content_type
-  -- v104: leading/trailing/multiple-internal blanks in the key must collapse
+  -- Leading/trailing/multiple-internal blanks in the key must collapse
   -- to the one CONTENT-TYPE slot ("  content   type  " and " Content-Type ").
   r = self~httpGet(self~url("ctnormws"))
   self~assertHeader(r~entry("headers"), "Content-Type", "text/html", -
@@ -249,7 +248,7 @@ Else
     "named arg Exists is 0 for an absent arg")
 
 /******************************************************************************/
-/* arg()/cookie() option validation, unified (ref-decisiones.md, this v):     */
+/* arg()/cookie() option validation, unified:                                 */
 /* both look only at the option's first letter, matching the ARG() BIF        */
 /* convention exactly (Arg(n,"Nonsense") silently resolves as Normal) -- so   */
 /* "Nonsense" is accepted as Name, not rejected. Before this fix, cookie()    */
@@ -317,15 +316,14 @@ Else
     "POST with unconsumed body returns 200")
 
 /******************************************************************************/
-/* POST body, chunked transfer-encoding (v99).                                */
+/* POST body, chunked transfer-encoding.                                      */
 /* A chunked POST arrives with CONTENT_LENGTH empty; Apache unwraps the       */
 /* chunks and hands the reassembled body on stdin, and process_args reads it  */
 /* to EOF instead of the old CharIn(,,"") that raised 40.12 -> 500.           */
-/* See design-post-body-reading.md and ref-decisiones.md (v99).               */
 /******************************************************************************/
 
 ::Method test_post_chunked_arg_count
-  -- Before v99 this exact request was a 500 (Error 40.12 on CharIn(,,"")).
+  -- This exact request was once a 500 (Error 40.12 on CharIn(,,"")).
   r = self~httpPostChunked(self~url("chunkecho"), "x=10&y=20")
   self~assertContains(r~entry("body"), "count=2", -
     "chunked POST: two arguments parsed from the EOF-read body")
@@ -373,13 +371,12 @@ Else
     "Content-Length POST reports empty transfer_encoding")
 
 /******************************************************************************/
-/* PUT and DELETE (v99, Diseno 2).                                            */
+/* PUT and DELETE.                                                            */
 /* PUT/DELETE are supported: their body is drained (so Apache never stalls    */
 /* on an unread body), but their ARGUMENTS come from the query string, like   */
 /* GET -- not from the body. The raw body stays available in ~post_string for */
 /* the rexxlet to interpret (it may be JSON or binary; there is no universal  */
-/* convention that a PUT/DELETE body is form-urlencoded). See ref-decisiones  */
-/* "v99 -- PUT/DELETE".                                                       */
+/* convention that a PUT/DELETE body is form-urlencoded).                     */
 /******************************************************************************/
 
 ::Method test_put_status_ok
@@ -439,7 +436,7 @@ Else
 
 
 /******************************************************************************/
-/* HEAD contract (v104). Two distinct facts, kept apart on purpose:           */
+/* HEAD contract. Two distinct facts, kept apart on purpose:                  */
 /*                                                                            */
 /*  1. The DEFAULT: a rexxlet that does NOT branch on the method runs its     */
 /*     whole body under HEAD; Apache strips the body on the way out. The      */
@@ -451,7 +448,7 @@ Else
 /*     from the file's stat, and skip the body read. Headers present, body    */
 /*     empty, query string passed through. Content-Length is NOT asserted on  */
 /*     the HEAD here: Apache manages it for CGI and drops the script's value  */
-/*     when there is no body to measure (verified in vivo, v104).             */
+/*     when there is no body to measure (verified in vivo).                   */
 /******************************************************************************/
 
 ::Method test_head_default_body_stripped
@@ -518,7 +515,7 @@ Else
     "check: uri excludes the query string")
 
 ::Method test_uri_literal_plus_preserved
-  -- v99: ~uri decodes REQUEST_URI as a PATH (decodeURIComponent), so a literal
+  -- ~uri decodes REQUEST_URI as a PATH (decodeURIComponent), so a literal
   -- "+" survives. The old decodeForm turned /c++.md into /c  .md.
   r = self~httpGet(self~url("check/c++.md"))
   self~assertContains(r~entry("body"), "uri=/test/check/c++.md", -
@@ -668,7 +665,7 @@ Else
 /******************************************************************************/
 
 ::Method test_badnm_nonascii_name_rejected
-  -- validatename rejects bytes outside ASCII (v9): RFC 6265 limits the
+  -- validatename rejects bytes outside ASCII: RFC 6265 limits the
   -- cookie-name to token characters. The fixture builds "caf"||"e9"x in
   -- code; new must raise, and the error page must name the violation.
   r = self~httpGet(self~url("badnm"))
@@ -676,8 +673,8 @@ Else
     "badnm error page names the non-ASCII cookie-name rejection")
 
 /******************************************************************************/
-/* Cookie name validation: a backslash is an RFC 6265 separator. Before v107  */
-/* validatename omitted it (audit §3.10) and a name like "bad\name" slipped   */
+/* Cookie name validation: a backslash is an RFC 6265 separator.              */
+/* validatename once omitted it and a name like "bad\name" slipped            */
 /* through -- a header-injection surface. new must now reject it, and no      */
 /* Set-Cookie carrying the name may reach the client.                         */
 /******************************************************************************/
@@ -693,9 +690,9 @@ Else
     "the rejected cookie name never reaches the client as a Set-Cookie header")
 
 /******************************************************************************/
-/* arrayout: restored in v9 (its Arg indices were shifted; no call could      */
+/* arrayout: once broken (its Arg indices were shifted; no call could         */
 /* ever succeed). In LINES mode every element -- INCLUDING the last -- is     */
-/* terminated by LF (ref-decisiones.md v106). The class supplies the LF by    */
+/* terminated by LF. The class supplies the LF by                             */
 /* hand (its own eol, the HTTP body convention) instead of makeString's       */
 /* platform-dependent .endOfLine default, so the last-line terminator is      */
 /* present and deterministic. This deliberately drops byte-parity with        */
@@ -711,7 +708,7 @@ Else
   self~assertContains(r~entry("body"), "alpha"||"0A"x||"beta"||"0A"x||"gamma", -
     "arrayout writes the array elements joined by LF")
   -- The terminator IS on the wire: body is "alpha\nbeta\ngamma\n" = 17 bytes.
-  -- Without the v106 final terminator it would be 16. entry("raw") is the
+  -- Without the final terminator it would be 16. entry("raw") is the
   -- byte-accurate channel (slurp would hide the difference). Not
   -- Content-Length: measured, Apache sends one under mod_cgid on Linux and
   -- under mod_orx, but chunks the response under mod_cgi on Windows, with no
@@ -721,8 +718,8 @@ Else
     "(deliberate LF-not-CRLF; converges with Stream~arrayout on LF platforms)")
 
 /******************************************************************************/
-/* arrayout option validation, unified with arg()/cookie()                    */
-/* (ref-decisiones.md, this v): first letter only, same rule as the ARG() BIF */
+/* arrayout option validation, unified with arg()/cookie():                   */
+/* first letter only, same rule as the ARG() BIF                              */
 /* -- "LINEAS" (not a prefix of "LINES") is now accepted, where the old       */
 /* abbrev()-on-full-word check used to reject it. A letter matching neither L */
 /* nor C must still fail, with a well-formed three-argument 93.914 (the old   */
@@ -780,7 +777,7 @@ Else
     "boom renders the RexxHTTP error page")
 
 ::Method test_boom_sanitised_path
-  -- The error page trims DOCUMENT_ROOT from the program path (v4): the
+  -- The error page trims DOCUMENT_ROOT from the program path: the
   -- rexxlet shows as /test/boom, not the full filesystem path.
   r = self~httpGet(self~url("boom"))
   self~assertContains(r~entry("body"), "/test/boom", -
@@ -945,17 +942,17 @@ Else
 /* emits its own "Status: 404" page. That page is deliberately byte-shaped    */
 /* like Apache's stock 404, so the tests below assert on the status, not the  */
 /* body. The guard is exercised directly (test_direct_invocation_404), and    */
-/* the companion tests pin the v99 regression: a valid rexxlet whose query    */
+/* the companion tests pin a regression: a valid rexxlet whose query          */
 /* string merely mentions the processor name must still be served, not 404ed. */
 /******************************************************************************/
 
 /******************************************************************************/
-/* v11: argument NAME decoding, and cookie first-wins by name.                */
+/* Argument NAME decoding, and cookie first-wins by name.                     */
 /******************************************************************************/
 
 ::Method test_arg_name_percent_decoded
-  -- The argument NAME is now decoded with the same DeWeb as the value
-  -- (v11). A field "user name" sent as user%20name resolves through
+  -- The argument NAME is now decoded with the same DeWeb as the value.
+  -- A field "user name" sent as user%20name resolves through
   -- arg("user name"); before, the raw "user%20name" was stored and the
   -- lookup never matched.
   r = self~httpGet(self~url("readname?user%20name=PCT"))
@@ -995,14 +992,14 @@ Else
 
 ::Method test_cookie_duplicate_first_wins
   -- Two cookies of the same name in one Cookie header: the by-name
-  -- lookup resolves to the FIRST sent (v11 first-wins; the browser
+  -- lookup resolves to the FIRST sent (first-wins; the browser
   -- sends the most specific path first, and server practice keeps it).
   r = self~httpGetCookie(self~url("dupck"), "dup=ONE; dup=TWO")
   self~assertContains(r~entry("body"), "dup=[ONE]", -
     "cookie dup: by-name lookup resolves to the first cookie sent")
 
 /******************************************************************************/
-/* Response error() and redirect() -- status-code exits (v12).                */
+/* Response error() and redirect() -- status-code exits.                      */
 /* error() sets a status and emits an HTML5 error page; redirect() sets a     */
 /* 3xx status and a Location. Both honour the commit discipline: a buffered   */
 /* body written before the call is discarded (reset); after a flush they      */
@@ -1028,7 +1025,7 @@ Else
     "error(404) page shows the reason phrase Not Found")
 
 ::Method test_error_404_body_detail
-  -- Anchor to the <p> wrapper, which only error() emits; a v11 failure
+  -- Anchor to the <p> wrapper, which only error() emits; a failure
   -- traceback would echo the detail text from the source line, so the
   -- bare substring would pass vacuously. The tag makes it non-vacuous.
   r = self~httpGet(self~url("err404"))
@@ -1036,12 +1033,12 @@ Else
     "error(404) page shows the supplied detail in a <p>")
 
 /******************************************************************************/
-/* Direct invocation guard (v99).                                             */
+/* Direct invocation guard.                                                   */
 /* RexxHTTP.rex 404s when hit directly by URL (no document to run), but must  */
 /* NOT 404 a valid rexxlet just because its QUERY STRING mentions the         */
 /* processor's name. The old unanchored substring test on REQUEST_URI did     */
 /* exactly that; the fix keys on REDIRECT_HANDLER (empty only on a direct     */
-/* hit). See ref-decisiones.md "v99 -- Direct()".                             */
+/* hit).                                                                      */
 /******************************************************************************/
 
 ::Method test_direct_invocation_404
@@ -1076,7 +1073,7 @@ Else
     "an unanchored superstring of the processor name no longer 404s")
 
 ::Method test_return_url_query_not_404
-  -- The realistic trigger the audit named: a return-URL parameter that points
+  -- The realistic trigger: a return-URL parameter that points
   -- back at the processor. Must be served normally.
   r = self~httpGet(self~url("hola?return=/RexxHTTP/RexxHTTP.rex"))
   self~assertEquals("200", r~entry("status"), -
@@ -1110,7 +1107,7 @@ Else
   -- errreset says VANISH_ME then calls error(403). For a true reset the
   -- error page must be present (proves error() ran and emitted) AND
   -- VANISH_ME must be gone (proves the prior buffer was discarded).
-  -- Checking only the absence would pass vacuously against a v11 500,
+  -- Checking only the absence would pass vacuously against a 500,
   -- whose traceback aborts before the buffer is ever flushed.
   r = self~httpGet(self~url("errreset"))
   -- Page present (error() ran) AND prior body gone (buffer discarded).
@@ -1184,8 +1181,8 @@ Else
     "the raise stops execution at the late header assignment")
 
 ::Method test_addcookie_after_commit_raises
-  -- addckfail flushes (commits 200), then calls addcookie. v13 unified the
-  -- header-after-commit fail-fast to addcookie too, so the guard raises
+  -- addckfail flushes (commits 200), then calls addcookie. The
+  -- header-after-commit fail-fast covers addcookie too, so the guard raises
   -- 93.900 and the handler catches it. Non-vacuous anchor: the handler
   -- error page text must be present (proves the raise fired). Against a
   -- Response where addcookie stays silent after commit, no raise happens,
@@ -1202,8 +1199,8 @@ Else
 
 /******************************************************************************/
 /* Regression guard (NOT a non-vacuity anchor): a crash AFTER an explicit     */
-/* flush must keep the committed 200 and its body. This output is the same in */
-/* v12 and v13 by design -- the committing flag changed the internal          */
+/* flush must keep the committed 200 and its body. This output is the same    */
+/* by design -- the committing flag changed the internal                      */
 /* mechanism (so []= fail-fast and the handler can coexist) without changing  */
 /* what the client sees. Its job is to catch a future regression when the     */
 /* Syntax handler is reworked, not to detect this change.                     */
@@ -1212,7 +1209,7 @@ Else
 ::Method test_crash_after_flush_keeps_body_and_200
   -- A crash past an explicit flush: the 200 and the flushed body are already
   -- on the wire, so the handler must leave them intact (it cannot rewrite
-  -- committed headers). Same observable result in v12 and v13; this is a
+  -- committed headers). Same observable result as before; this is a
   -- regression guard for the committed path of the handler.
   r = self~httpGet(self~url("flushcrash"))
   self~assertContains(r~entry("body"), "FLUSHCRASH_BODY", -
@@ -1228,7 +1225,7 @@ Else
     "the handler still reports the error after a committed crash")
 
 /******************************************************************************/
-/* error() double-pop (v97): a rexxlet that calls error()/404() -- which pops */
+/* error() double-pop: a rexxlet that calls error()/404() -- which pops       */
 /* .output itself -- and THEN fails must NOT vanish. Before the fix the       */
 /* processor popped .output a second time (it trusted an outputRedirected     */
 /* flag error() could not update), .output fell to .NIL, and the Syntax       */
@@ -1263,15 +1260,15 @@ Else
     "execution stops at the failure, not after it")
 
 /******************************************************************************/
-/* CR/LF rejection (v97): a header value, redirect location, or cookie value  */
+/* CR/LF rejection: a header value, redirect location, or cookie value        */
 /* with an embedded CR/LF now raises at the exact setter that received it     */
 /* ([]=, redirect, HTTP.Cookie~new), rather than being written through.       */
-/* Measured against Apache 2.4.58 real (audit-core-20260725.md sec 2.1): a    */
+/* Measured against Apache 2.4.58 real: a                                     */
 /* single CRLF injects a header, a double CRLF closes the header block and    */
 /* lets the attacker supply the body, and a smuggled Content-Type turns that  */
 /* into stored XSS in the app's own origin. Fixtures: crlfhdr ([]=), crlfrdr  */
 /* (redirect, the worst-case double-CRLF + Content-Type escalation), crlfck   */
-/* (cookie value). Origin-level checks (JMB, v97): the traceback must point   */
+/* (cookie value). Origin-level checks: the traceback must point              */
 /* at the offending call, not at a central choke point in commit -- so each   */
 /* test also asserts the injected payload never reaches the client.           */
 /******************************************************************************/
@@ -1301,7 +1298,7 @@ Else
     "a CR/LF in a redirect() location is now rejected, not written through")
 
 ::Method test_crlf_redirect_no_body_splitting
-  -- The worst-case escalation from the audit: double CRLF + smuggled
+  -- The worst-case escalation: double CRLF + smuggled
   -- Content-Type used to let an attacker's HTML/JS precede the real body.
   r = self~httpGet(self~url("crlfrdr"))
   self~assertNotContains(r~entry("body"), "<script>alert(1)</script>", -
@@ -1358,7 +1355,7 @@ Else
     "the underscore variable resolves identically through []")
 
 /******************************************************************************/
-/* v113: the HTTP_ branch of ~unknown was merged into the general one, so     */
+/* The HTTP_ branch of ~unknown was merged into the general one, so           */
 /* there is a single branch and a single cache. Client headers must keep      */
 /* resolving, and the REDIRECT_ fallback they newly reach must stay inert.    */
 /******************************************************************************/
@@ -1391,9 +1388,9 @@ Else
     "the SetEnv did arrive, as REDIRECT_REDIRECT_HTTP_FAKE")
 
 /******************************************************************************/
-/* request_url / script_name family (v76 swap + rename).                      */
+/* request_url / script_name family.                                          */
 /*                                                                            */
-/* v76 renamed the two self/resolved URL values: the old cgi_script_name      */
+/* The two self/resolved URL values were renamed: the old cgi_script_name     */
 /* became ~script_name (the RFC 3875 SCRIPT_NAME, resolved resource, disk->   */
 /* URL from path_translated), and the old ~script_name became ~request_url    */
 /* (the self-referential URL: the client's own URL, PATH_INFO and query       */
@@ -1448,7 +1445,7 @@ Else
     "script_name reconstructs disk->URL through the URLBASE prefix")
 
 ::Method test_url_script_name_document_uri_do_not_mutate_base
-  -- §3.5 regression guard. script_name and document_uri normalise the on-disk
+  -- Regression guard. script_name and document_uri normalise the on-disk
   -- separators of a LOCAL copy (normBase); they must never translate the
   -- Exposed instance variable `base` in place. If they did, ~RexxHTTP_DIR
   -- (which returns base) would come back with "/" where the native separator
@@ -1464,10 +1461,10 @@ Else
     "script_name and document_uri leave the instance base unmutated")
 
 ::Method test_outputstream_non_ready_methods_refuse_and_return_1
-  -- §3.8 / v110 regression guard. The three output methods of HTTP.OutputStream
+  -- Regression guard. The three output methods of HTTP.OutputStream
   -- (charout, lineout, arrayout) must refuse to write when the underlying stream
   -- is not READY: return 1 (the class's uniform 0-success/1-error flag) and leave
-  -- the buffer untouched. arrayout was the gap v110 closed -- before it, arrayout
+  -- the buffer untouched. arrayout was the gap -- before the guard, arrayout
   -- was the only output method that appended to the buffer regardless of state.
   --
   -- The nrdy fixture forces the condition without a broken path or permissions: a
@@ -1476,9 +1473,9 @@ Else
   -- wrapper is born non-READY. The fixture drives all three methods on it, then
   -- calls flush: on a non-READY stream flush returns "<state>:" ("UNKNOWN:", not
   -- "READY:") and drains nothing, which proves end to end that the buffer stayed
-  -- inert. This closes the deuda left open by v110 (the guard shipped then but the
+  -- inert. The guard shipped untested at first (the
   -- suite did not exercise it; the .Stream-UNKNOWN route is what makes it testable
-  -- from a rexlet, where before it seemed to need a runtime harness).
+  -- from a rexxlet, where before it seemed to need a runtime harness).
   r = self~httpGet(self~url("nrdy"))
   self~assertContains(r~entry("body"), "os_state=[UNKNOWN]", -
     "an unopened .Stream yields a non-READY HTTP.OutputStream")
@@ -1487,7 +1484,7 @@ Else
   self~assertContains(r~entry("body"), "rc_lineout=[1]", -
     "lineout on a non-READY stream returns 1 (error), writing nothing")
   self~assertContains(r~entry("body"), "rc_arrayout=[1]", -
-    "arrayout on a non-READY stream returns 1 (the v110 guard), writing nothing")
+    "arrayout on a non-READY stream returns 1 (the state guard), writing nothing")
   self~assertContains(r~entry("body"), "flush_result=[UNKNOWN:]", -
     "flush on a non-READY stream drains nothing and reports the state")
 
@@ -1553,7 +1550,7 @@ Else
     When "request_url" Then Do
       -- The self-referential URL: what the client typed, extra path and query
       -- peeled off. Guaranteed exact in ALL twelve cells (level-2 fake holds
-      -- through two hops, per the v77 fix).
+      -- through two hops).
       c["doc/rexlet/1hop/plain"]   = "/mtx/probe.rxl"
       c["doc/rexlet/1hop/extra"]   = "/mtx/probe.rxl"
       c["doc/rexlet/2hop/plain"]   = "/mtx/target.mtx"
@@ -1761,7 +1758,7 @@ Else
       -- non-empty behaviour is confirmed by HTTP in the lab, not by these cells:
       -- /mtx/probe.rxl?a=1&b=2 emits query_string "a=1&b=2" while uri stays
       -- "/mtx/probe.rxl". (A bare token without "=" such as "?forget" is rejected
-      -- 400 by the strict arg-policy before the probe runs -- todo item 9 -- so a
+      -- 400 by the strict arg-policy before the probe runs, so a
       -- well-formed "k=v" query is what exercises the non-empty path.) Guaranteed
       -- exact (empty) in all twelve.
       c["doc/rexlet/1hop/plain"]   = ""
@@ -1851,13 +1848,12 @@ Else
   self~runContractRow("query_string")
 
 /******************************************************************************/
-/* rawResourcePath: percent-encoded Action document names (v99).              */
+/* rawResourcePath: percent-encoded Action document names.                    */
 /* An Action document whose name needs encoding (here a space) must resolve   */
 /* to its real on-disk path. Before the fix rawResourcePath left REQUEST_URI  */
 /* %-encoded, so the SysIsFile walk missed the file and ~filename came out    */
 /* garbled -> 500. The document lives in the matrix docroot zone as           */
-/* "spaced doc.mtx", requested as /mtx/spaced%20doc.mtx. See ref-decisiones   */
-/* "v99 -- rawResourcePath".                                                  */
+/* "spaced doc.mtx", requested as /mtx/spaced%20doc.mtx.                      */
 /******************************************************************************/
 
 ::Method test_encoded_doc_filename_resolves
@@ -1905,6 +1901,13 @@ Else
   r = self~httpGet(self~url("enc"))
   self~assertContains(r~entry("body"), "uri=http://a/b?x=1&y=2%20z", -
     "encodeURI respects reserved chars and escapes only the space")
+
+::Method test_enc_uri_escapes_bar_and_del
+  -- "|" and DEL (7F) are not legal in a URL either: escaped, as the
+  -- encodeURI of JavaScript does. They used to pass through raw.
+  r = self~httpGet(self~url("enc"))
+  self~assertContains(r~entry("body"), "uri2=a%7Cb%7Fc", -
+    "encodeURI escapes the vertical bar and DEL")
 
 ::Method test_enc_form_plus_and_tilde
   -- form-urlencoded: space is +, ~ is escaped (WHATWG safe set), * stays raw.

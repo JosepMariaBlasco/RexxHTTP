@@ -1,6 +1,6 @@
 Use Arg request, response
 response~content_type = "text/plain"
--- The two self/resolved URL values that v76 renamed and swapped:
+-- The two self/resolved URL values that were renamed and swapped:
 --   request_url  - self-referential URL (client's own URL, PATH_INFO and
 --                  query string peeled off), computed in init.
 --   script_name  - RFC 3875 SCRIPT_NAME (resolved resource, disk->URL from

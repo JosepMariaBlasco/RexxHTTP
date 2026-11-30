@@ -21,6 +21,7 @@
 /* 20260611    1.0  Global refactor, switch to Apache license                 */
 /* 20260615         Add encoding methods                                      */
 /* 20261121         THROW instead of RAISE for SYNTAX                         */
+/* 20261130         encodeURI escapes "|" and DEL too, as its JS namesake     */
 /*                                                                            */
 /******************************************************************************/
 
@@ -178,10 +179,10 @@
 -- case-insensitive lookup work (content_type, ["Content-Type"] and
 -- [Content Type] all hit the same entry). This is purely cosmetic: when we
 -- emit a header we title-case each dash-separated word (CONTENT-TYPE ->
--- Content-Type, LOCATION -> Location). The mechanical rule is right for
--- every header we emit; acronyms like WWW-Authenticate would come out as
--- Www-Authenticate, but those are request headers we never send, so no
--- exception table is kept. The stored key is never touched.
+-- Content-Type, LOCATION -> Location). Acronyms come out title-cased too
+-- (WWW-Authenticate as Www-Authenticate, ETag as Etag): header names are
+-- case-insensitive, so that is valid and no exception table is kept. The
+-- stored key is never touched.
 --
 
 ::Method prettyHeader Private
@@ -198,13 +199,13 @@
 -- origin, before a value reaches headers/cookies/commit.                     --
 --------------------------------------------------------------------------------
 --
--- Measured against Apache 2.4.58 (audit-core-20260725.md §2.1): a CR/LF pair
+-- Measured against Apache 2.4.58: a CR/LF pair
 -- in a header value, a redirect location, or a cookie value/path/domain is
 -- NOT filtered by Apache. A single CRLF injects an extra header; a double
 -- CRLF closes the header block early and lets the attacker supply the body
 -- (and, via a smuggled Content-Type, run arbitrary HTML/JS in the app's own
 -- origin). Rejecting here -- at the exact rexxlet line that set the bad
--- value -- rather than centrally in commit is deliberate (JMB, v98): a
+-- value -- rather than centrally in commit is deliberate: a
 -- central check would still catch it, but the traceback would point at
 -- commit, not at the offending Say/response[...]=/redirect(...) call, which
 -- is what actually needs debugging. Same control-character test already used
@@ -229,7 +230,7 @@
 -- A short table covering the codes our apps actually use. A code that is not
 -- in the table falls back to a generic reason for its family (3xx Redirect,
 -- 4xx Client Error, 5xx Server Error), so an unusual code is never rejected;
--- it just gets a decent phrase. The rexxlet model allows arbitrary status.
+-- it just gets a decent phrase. Any status code is allowed.
 --
 
 ::Method statusReason
@@ -314,8 +315,8 @@
 -- ENCODEURI -- Percent-encode an already-formed URL (RFC 3986)               --
 --------------------------------------------------------------------------------
 --
--- Escapes illegal and unwise characters (controls, space, high ASCII, and
--- < > % " { } [ ] \ ^ `) but RESPECTS the reserved characters that give a
+-- Escapes illegal and unwise characters (controls, DEL included, space, high
+-- ASCII, and < > % " { } | [ ] \ ^ `) but RESPECTS the reserved characters that give a
 -- URL its structure (/ ? # & = @ : + ; , $ ! ' ( ) *). Space becomes %20.
 -- Use on a whole URL; use encodeURIComponent on a piece that goes inside
 -- one. (This is the JS pair: they differ by one word and do opposite things
@@ -325,7 +326,7 @@
 ::Method encodeURI Class
   Use Strict Arg from
   to     = .mutablebuffer~new
-  escape = XRange('00'x,'20'x)XRange('80'x,'ff'x)'<>%"{}[]\^`'
+  escape = XRange('00'x,'20'x)XRange('7f'x,'ff'x)'<>%"{}|[]\^`'
   Do i = 1 To from~length
     c = from~substr(i,1)
     If Pos(c,escape) > 0 Then c = "%"c~c2x
@@ -372,10 +373,11 @@
 -- has not been flushed, and writes a sober HTML5 error page. detail, if
 -- given, is shown (HTML-escaped) as a diagnostic line.
 --
--- Rexxlet semantics: if the response is already committed, the headers have
--- already gone to the client and the status cannot be changed, so this
--- raises (the ooRexx equivalent of IllegalStateException). Otherwise it
--- returns 0, so the one-line idiom "Exit .response~error(404)" works.
+-- As sendError in the Java Servlet API: if the response is already
+-- committed, the headers have already gone to the client and the status
+-- cannot be changed, so this raises (IllegalStateException there).
+-- Otherwise it returns 0, so the one-line idiom "Exit .response~error(404)"
+-- works.
 --
 
 ::Method error

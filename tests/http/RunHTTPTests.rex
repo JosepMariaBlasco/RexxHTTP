@@ -126,10 +126,10 @@
   setEnvFor["polbad"]    = .array~of("REXXHTTP_ARGPOLICY disparate") -- unknown -> 500
   -- REDIRECT_HTTP_FAKE is deliberately named as the fallback of ~http_fake.
   -- Under the Action sub-request Apache stacks its own prefix and it lands
-  -- as REDIRECT_REDIRECT_HTTP_FAKE, so it must NOT be reachable (v113).
+  -- as REDIRECT_REDIRECT_HTTP_FAKE, so it must NOT be reachable.
   setEnvFor["envpool"]   = .array~of("MYPLAIN plainvalue", "_MYVAR underscored", -
                                      "REDIRECT_HTTP_FAKE fallbackvalue")
-  -- request_url / script_name probe (v76 swap+rename). Three deployments of
+  -- request_url / script_name probe. Three deployments of
   -- the same fixture code, each with a different .htaccess, exercise the
   -- swap's contract in a one-hop request (fixtures deploy under testDir,
   -- /var/www/html/test):
@@ -445,7 +445,7 @@ DeployMatrix:
     Address System "sudo cp" '"'probe'"' zone"/index.rxl"
     Address System 'printf "matrix target\n" | sudo tee' zone"/target.mtx > /dev/null"
     Address System 'printf "matrix index\n"  | sudo tee' zone"/sub/index.mtx > /dev/null"
-    -- v99: an Action document whose NAME needs percent-encoding (a space),
+    -- An Action document whose NAME needs percent-encoding (a space),
     -- to prove rawResourcePath decodes REQUEST_URI before hitting disk. Only
     -- meaningful in the docroot zone's Action path, but harmless in both.
     Address System 'printf "spaced doc\n" | sudo tee "'zone'/spaced doc.mtx" > /dev/null'
