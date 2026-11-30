@@ -5,7 +5,7 @@
 ]>
 <!--#########################################################################
     #
-    # Description: RexxHTTP: Serving web content with Rexx
+    # Description: RexxHTTP: Reference
     #
     # This file is part of the RexxHTTP package
     # [See https://rexx.epbcn.com/rexxhttp/]
@@ -32,167 +32,22 @@
 <indexterm><primary>Apache</primary></indexterm>
 <indexterm><primary>rexxlet processor</primary></indexterm>
 
-<para>RexxHTTP runs as a CGI program under Apache. There are two ways to
-install it. The package ships with an installer that does the whole job in one
-command: it fetches or installs Apache, deploys RexxHTTP, and leaves a
-complete installation you can open in a browser and explore, welcome page and
-worked examples included. That is the recommended route, and it
-is the one described first, in
-<xref linkend="install-installer" xrefstyle="select:title"/>. It should work on a
-machine where Apache is not yet set up; if it does not fit your situation (you already run Apache, or you want to
-understand and place each piece yourself),
-<xref linkend="install-manual" xrefstyle="select:title"/> is the manual
-recipe, from the prerequisites through the directives that turn a file into a
-rexxlet.</para>
+<para>RexxHTTP runs as a CGI program under Apache. Installing it takes three
+things: an Apache 2.4 server with two modules enabled, the RexxHTTP sources in
+a place where Apache can run them, and a few directives that tell Apache which
+files are rexxlets. This chapter goes through them in order and by hand: what
+must be in place first, how to install Apache on each platform, where the
+RexxHTTP sources go, the directives that mark which files are rexxlets, and a
+final check that the whole montage serves a request. Where there is more than
+one reasonable way to do something, the alternatives are given, with what each
+one costs.</para>
 
-<section id="install-installer"><title>The Automated Installer</title>
-<indexterm><primary>installer</primary></indexterm>
-<indexterm><primary>install.rex</primary></indexterm>
-<indexterm><primary>uninstall.rex</primary></indexterm>
-
-<para>The package includes an installer that sets up a complete, working
-RexxHTTP installation. It installs Apache, deploys the RexxHTTP sources, plants a
-welcome page and a set of example rexxlets, and finishes by checking that the
-result actually serves a request: everything a first working install
-needs, ready to open in a browser and explore.</para>
-
-<para>It is written for the clean-machine case. If it finds that Apache is
-already installed, it stops without changing anything and points to the manual
-recipe. Placing RexxHTTP onto an Apache that already exists, or that you
-would rather configure yourself, is what
-<xref linkend="install-manual" xrefstyle="select:title"/> is for.</para>
-
-<para>One thing per platform is worth having ready before you start: on
-<emphasis role="bold">Windows</emphasis>, a Command Prompt opened with
-<emphasis role="italic">Run as administrator</emphasis>; on
-<emphasis role="bold">Linux</emphasis> (Debian, Ubuntu, or WSL), the
-<command>sudo</command> password; on <emphasis role="bold">macOS</emphasis>,
-<application>Homebrew</application> already installed. To install RexxHTTP, go to
-the unpacked package and run:</para>
-
-<programlisting>cd install
-rexx install
-</programlisting>
-
-<para>It first checks the prerequisites (that the &Rexx; interpreter is
-version 5.3.0 r13704 or later, and that the tools it needs are present), then
-shows what it is about to do and asks for confirmation before changing anything.
-When the installation is finished, it prints an address for you to open and
-confirm the result works. On Linux and Windows that is
-<literal>http://localhost/</literal>; on macOS, where the Homebrew Apache serves
-on port 8080 so that it needs no administrator rights, it is
-<literal>http://localhost:8080/</literal>. Opening that address shows the welcome
-page, which is itself a rexxlet (if it appears, the processor is working) and
-links to the bundled examples.</para>
-
-<para>A few options adjust its behaviour: <literal>--yes</literal> answers every
-prompt in advance, for an unattended run; on Windows, <literal>--root</literal>
-sets the server root (the default is <filename>C:\Apache24</filename>),
-<literal>--zip-url</literal> overrides the Apache download, and
-<literal>--user</literal> switches to a non-administrator install, described
-next. On any platform, <literal>--port</literal> changes the port Apache
-listens on, described further below. Running
-<command>rexx install --help</command> lists them.</para>
-
-<para><literal>--user</literal> answers a different need: installing with no
-administrator rights at all, the case of a student, or any machine where
-nobody is going to hand out that access. Under <literal>--user</literal> the
-default root becomes <filename>%USERPROFILE%\Apache24</filename> rather than
-<filename>C:\Apache24</filename>, still overridable with
-<literal>--root</literal>, and nothing is registered as a Windows
-service. Apache is started instead from a <filename>start.cmd</filename> left
-at the root of the server tree, which opens the server in its own window and
-hands the console back; closing that window stops the server, and unlike a
-service it does not start again on its own after a reboot; reopening
-<filename>start.cmd</filename> does. How to remove a <literal>--user</literal>
-install is covered below, alongside the rest of uninstallation.</para>
-
-<para><literal>--port</literal> changes the port Apache listens on. Unlike the
-options above it applies on every platform. Left alone, the installer uses the
-platform's own default, the same one behind the address it prints to open
-at the end: 80 on Linux and Windows, 8080 on macOS. Passing
-<command>--port</command> with a number from 1 to 65535 puts Apache on that port
-instead, and the closing address is adjusted to match. This matters most when
-the default port is already taken: before it changes anything, the installer
-checks whether the port it means to use is free, and if it is not, it stops and
-suggests trying again with another <literal>--port</literal> rather than
-disturbing whatever already holds it. The uninstaller needs no such option: it restores the original port on its
-own, so <literal>--port</literal>
-is an install-time choice only.</para>
-
-<para>To reverse the installation, a companion uninstaller removes what was put
-in place. The installer leaves it on the system rather than in the unpacked
-package, so it is still there to run once the download is gone. Its home differs
-by platform. On <emphasis role="bold">Linux</emphasis> and
-<emphasis role="bold">macOS</emphasis> it lives in
-<filename>/usr/local/share/rexxhttp</filename>; go there and run:</para>
-
-<programlisting>rexx uninstall</programlisting>
-
-<para>On <emphasis role="bold">Windows</emphasis> the uninstaller lives outside
-the Apache tree, in a per-machine location that stays put no matter where Apache
-itself was installed: by default
-<filename>C:\ProgramData\rexxhttp</filename>. There it takes the form of a
-launcher you run by its full path from an elevated console, by default
-<command>C:\ProgramData\rexxhttp\rexxhttp-uninstall.cmd</command>. You need not
-memorise it: the installer prints the exact path when it finishes. A
-<literal>--user</literal> install is the exception: having never had
-administrator rights to write there, it left no launcher in
-<filename>ProgramData</filename>. Reverse it instead from wherever the
-package was unpacked, with <command>rexx uninstall --user</command> (adding
-<literal>--root</literal> too, if that was overridden at install
-time).</para>
-
-<para>By default the uninstaller is symmetric with the install: it removes
-RexxHTTP and the Apache the installer had added, returning the machine to its
-earlier state. To keep Apache and retire only RexxHTTP (the case where
-RexxHTTP was a guest on a server used for other things too), add
-<literal>--keep-apache</literal>. On Windows this leaves the Apache service
-registered and running, merely reloaded without the RexxHTTP handler; on Linux
-and macOS it likewise leaves the running Apache untouched beyond dropping the
-handler. Either way the uninstaller cleans up after itself completely, with no
-manual step left to the user.</para>
-</section>
-
-<section id="install-highlighter"><title>The Rexx Highlighter</title>
-<indexterm><primary>Rexx Highlighter</primary></indexterm>
-<indexterm><primary>Rexx Parser</primary></indexterm>
-<indexterm><primary>syntax highlighting</primary></indexterm>
-
-<para>RexxHTTP uses the <application>Rexx Highlighter</application> to colour
-the Rexx program listings it serves. The highlighter is part of the
-<application>Rexx
-Parser</application>,<footnote><para><ulink url="https://rexx.epbcn.com/rexx-parser/">https://rexx.epbcn.com/rexx-parser/</ulink></para></footnote>
-which &Rexx; carries: since 5.3.0 r13572 (RexxHTTP requires r13704 or
-later), the &Rexx; installation puts <filename>parser.cls</filename> and a
-<filename>parser</filename> directory beside it in its
-<filename>bin</filename> directory. There is nothing to install
-separately.</para>
-
-<para>The listings are coloured by the source viewer and by the Markdown
-renderer, which look for <filename>parser.cls</filename> at run time, in the
-current directory, in <envar>REXX_PATH</envar> and in <envar>PATH</envar>. The
-<envar>PATH</envar> that Apache gives a CGI program need not include the
-&Rexx; <filename>bin</filename> directory, so the installer looks for
-<filename>parser.cls</filename> while it runs and, if it finds it, adds its
-directory to the <envar>REXX_PATH</envar> it writes into the Apache
-configuration. If the Parser cannot be found, nothing fails: listings are
-served uncoloured and nothing else changes.</para>
-</section>
-
-<section id="install-manual"><title>Installing by Hand</title>
-<indexterm><primary>installation</primary><secondary>manual</secondary></indexterm>
-
-<para>The rest of this chapter is the other route: setting up RexxHTTP by hand,
-one piece at a time. It is the route to take when the installer does not fit: when Apache is
-already running and the installer steps aside rather than
-touch it, or when the machine is not one of the three the installer knows, or
-simply when it is worth seeing what the installer does on your behalf. Nothing
-here depends on the installer having run; the two routes reach the same working
-server by different means. The sections that follow go in order: what must be in
-place first, how to install Apache on each platform, where the RexxHTTP sources
-go, the directives that mark which files are rexxlets, and a final check that the
-whole montage serves a request.</para>
+<para>There is also an automated route, in a separate package. RexxHTTP for
+Education carries an installer that sets up Apache and RexxHTTP in one command,
+on a machine where Apache is not yet installed, and leaves a sample site to
+explore; &EduBook; describes it. This chapter is for the other cases: an Apache
+that is already running, a platform the installer does not know, or a reader
+who wants to place each piece.</para>
 
 <section id="install-prerequisites"><title>Prerequisites</title>
 <indexterm><primary>prerequisites</primary></indexterm>
@@ -409,8 +264,8 @@ just the same.</para>
 download, at
 <ulink url="https://rexx.epbcn.com/rexxhttp/rexxhttp-latest.zip">https://rexx.epbcn.com/rexxhttp/rexxhttp-latest.zip</ulink>.</para>
 
-<para>Copy the five files (everything in the download's
-<filename>src/</filename> directory) to the server's
+<para>Copy the five files, from the download's
+<filename>src/</filename> directory, to the server's
 <filename>cgi-bin</filename> directory. Where that is depends on the Apache
 installed in <xref linkend="install-apache" xrefstyle="select:title"/>: on Debian
 or Ubuntu it is
@@ -419,7 +274,10 @@ or Ubuntu it is
 <filename>/opt/homebrew/var/www/cgi-bin/</filename> on Apple Silicon or
 <filename>/usr/local/var/www/cgi-bin/</filename> on Intel; on the Windows Apache
 Lounge build, <filename>C:\Apache24\cgi-bin\</filename>. Keeping the files together
-is what lets the processor find its classes.</para>
+is what lets the processor find its classes. The <filename>src/</filename>
+directory holds one more file,
+<filename>RexxHTTP.CommonRoutines.cls</filename>, a reserved home for routines
+shared across rexxlets; the processor does not need it.</para>
 
 <para>On Unix, both Linux and macOS, there is one more step: make
 the processor executable.</para>
@@ -441,8 +299,7 @@ not include it (a minimal service environment often does not), the
 remedy is to pin the shebang to the interpreter by absolute path, such as
 <literal>#!/usr/bin/rexx</literal>. On Windows, the ooRexx shebang association
 keys off the <literal>rexx</literal> token itself rather than a path, so a bare
-<literal>#!rexx</literal> is what that platform expects. The bundled installers
-make this adjustment automatically; installing by hand, it is the first thing to
+<literal>#!rexx</literal> is what that platform expects. Installing by hand, it is the first thing to
 check if the processor is found but will not run.</para>
 </section>
 
@@ -452,6 +309,7 @@ check if the processor is found but will not run.</para>
 <indexterm><primary>actions module</primary></indexterm>
 <indexterm><primary>Action directive</primary></indexterm>
 <indexterm><primary>SetHandler</primary></indexterm>
+<indexterm><primary>AddHandler</primary></indexterm>
 <indexterm><primary>whitelist</primary></indexterm>
 <indexterm><primary>SetEnv</primary></indexterm>
 <indexterm><primary>.htaccess</primary></indexterm>
@@ -461,10 +319,9 @@ the same on every platform. First, the handler must be declared: a named action,
 bound with <literal>Action</literal>, that routes a request to the processor
 instead of to the file the request names. Second, the files that are meant to be
 rexxlets must be marked as such, so that everything else is served as ordinary
-static content. Everything below is one tested way to satisfy those two
-requirements; it is not the only way. A reader who already runs Apache will see
-where to vary it. The rest (which directory, which URL prefix, where the
-directives live) is open to local taste.</para>
+static content. The first is one line. For the second there is a choice, and
+this section gives two ways to mark rexxlets, by name and by extension, and
+then a recipe that builds a whole site on the first.</para>
 
 <para>The sample configuration puts the sources in the server's standard
 <filename>cgi-bin</filename> directory, which spares one directive: the
@@ -479,17 +336,11 @@ the line is the same on every platform:</para>
 <literal>Action</literal> directive names the handler <literal>RexxHTTP</literal>
 and binds it to the processor. Nothing under
 <filename>cgi-bin</filename> is meant to be requested by the public; it is
-only the address the handler dispatches through.</para>
+only the address the handler dispatches through. Requested directly, the
+processor answers <literal>404</literal>.</para>
 
-<para>With the handler declared, the configuration marks which files are
-rexxlets. The recommended model (the reasoning is in the
-<xref linkend="rationale" xrefstyle="select:title"/> chapter) is a
-<emphasis role="bold">whitelist</emphasis>: a file is a rexxlet only when it is
-marked so explicitly, and everything else is served straight off disk. A file is
-whitelisted by handing it to the handler with <literal>SetHandler</literal>,
-scoped to the directory the rexxlets live in.</para>
-
-<para>That directory is the server's <emphasis role="italic">document root</emphasis>: the folder Apache serves web
+<para>The rexxlets themselves live in the server's
+<emphasis role="italic">document root</emphasis>: the folder Apache serves web
 pages from, the one a bare
 <literal>http://localhost/</literal> maps to. It is <emphasis role="italic">not</emphasis>
 the <filename>cgi-bin</filename> directory where the sources were copied a moment ago:
@@ -500,21 +351,23 @@ the document root depends on the Apache installed in
 macOS it is typically <filename>/var/www/html</filename>; on the Windows Apache Lounge
 build it is <filename>htdocs</filename> under the server root. If a given Apache uses
 some other location, its <literal>DocumentRoot</literal> line in the configuration is
-what names it. The block below goes in that directory, on Linux and macOS:</para>
+what names it. The blocks below are written for <filename>/var/www/html</filename>;
+on the Windows Apache Lounge build, the opening line reads
+<literal>&lt;Directory "${SRVROOT}/htdocs"&gt;</literal> instead, and nothing
+else changes.</para>
+
+<section id="install-mark-name"><title>By Name: a Whitelist</title>
+<indexterm><primary>whitelist</primary></indexterm>
+<indexterm><primary>Files directive</primary></indexterm>
+
+<para>The recommended model (the reasoning is in the
+<xref linkend="rationale" xrefstyle="select:title"/> chapter) is a
+<emphasis role="bold">whitelist</emphasis>: a file is a rexxlet only when it is
+marked so explicitly, and everything else is served straight off disk. A file is
+whitelisted by handing it to the handler with <literal>SetHandler</literal>,
+inside a <literal>&lt;Files&gt;</literal> block that names it:</para>
 
 <programlisting>&lt;Directory "/var/www/html"&gt;
-    Options +ExecCGI
-    DirectoryIndex index
-    &lt;Files "index"&gt;
-        SetHandler RexxHTTP
-    &lt;/Files&gt;
-&lt;/Directory&gt;
-</programlisting>
-
-<para>and on the Windows Apache Lounge build, where the document root is
-<filename>htdocs</filename> under the server root, the same block reads:</para>
-
-<programlisting>&lt;Directory "${SRVROOT}/htdocs"&gt;
     Options +ExecCGI
     DirectoryIndex index
     &lt;Files "index"&gt;
@@ -526,14 +379,86 @@ what names it. The block below goes in that directory, on Linux and macOS:</para
 <para>This whitelists a rexxlet named <filename>index</filename> and, with
 <literal>DirectoryIndex</literal>, makes it the file Apache serves when a
 directory is requested by its path alone. A request for that directory now runs
-the rexxlet; everything beside it (templates, images, stylesheets) is served as static
-content. The pattern rewards a tidy layout: give each area its
-own directory with an <filename>index</filename> rexxlet inside, and the URL
-structure simply mirrors the directory structure, with no filenames trailing in
-the path. Each additional rexxlet is one more <literal>&lt;Files&gt;</literal>
-block, and the same lines work verbatim in an <filename>.htaccess</filename> file
-inside the directory, where per-directory control is preferred to editing the
-server configuration, provided <literal>AllowOverride</literal> permits it.</para>
+the rexxlet; everything beside it (templates, images, stylesheets) is served as
+static content. Each additional rexxlet is one more
+<literal>&lt;Files&gt;</literal> block, and the same lines work verbatim in an
+<filename>.htaccess</filename> file inside the directory, where per-directory
+control is preferred to editing the server configuration, provided
+<literal>AllowOverride</literal> permits it.</para>
+
+<para>What the whitelist costs is one block for each rexxlet's name. What it
+gives is that nothing runs by accident: a program left in the directory under a
+name that is not on the list is never executed. It is sent as it is, source
+included, so the served directories are still no place for anything that must
+stay private.</para>
+</section>
+
+<section id="install-mark-extension"><title>By Extension</title>
+<indexterm><primary>AddHandler</primary></indexterm>
+<indexterm><primary>rexxlet</primary><secondary>by extension</secondary></indexterm>
+
+<para>The other way is to mark a whole class of files at once, by their
+extension, with <literal>AddHandler</literal>:</para>
+
+<programlisting>&lt;Directory "/var/www/html"&gt;
+    Options +ExecCGI
+    AddHandler RexxHTTP .rxl
+&lt;/Directory&gt;
+</programlisting>
+
+<para>Every file whose name ends in <filename>.rxl</filename>, in that directory
+and below it, is now a rexxlet, and a new rexxlet is just a new file: the
+configuration is not touched again. The extension is a matter of choice;
+<filename>.rxl</filename> is the one the sample site of RexxHTTP for Education
+uses. This is the convenient arrangement while developing, and for a site whose
+rexxlets come and go.</para>
+
+<para>It costs two things. The extension shows in every URL, unless a
+<literal>DirectoryIndex</literal> hides it for the one rexxlet that answers for
+its directory. And the list of what runs is no longer written down anywhere: any
+file that is given the extension is executed, whoever put it there. The two
+ways can be combined in one <literal>&lt;Directory&gt;</literal> block, and each
+file is then a rexxlet if either rule says so.</para>
+</section>
+
+<section id="install-recipe"><title>A Recipe: One Directory for Each Page</title>
+<indexterm><primary>DirectoryIndex</primary></indexterm>
+<indexterm><primary>URL</primary><secondary>without file names</secondary></indexterm>
+<indexterm><primary>rexxlet</primary><secondary>named index</secondary></indexterm>
+
+<para>The whitelist block above is all the configuration that a complete site
+needs, if the site follows one rule: every rexxlet is a file named
+<filename>index</filename>, with no extension, and every page is a directory.
+The <literal>&lt;Files "index"&gt;</literal> block applies to the document root
+and to every directory below it, so each of these files is a rexxlet without a
+line of configuration of its own:</para>
+
+<programlisting>/var/www/html/index                    http://localhost/
+/var/www/html/orders/index             http://localhost/orders/
+/var/www/html/orders/pending/index     http://localhost/orders/pending/
+</programlisting>
+
+<para>The URL structure mirrors the directory structure, and no file name or
+extension appears in an address. The site is extended by creating a directory
+and putting an <filename>index</filename> in it. Whatever else a page needs
+(images, stylesheets, scripts for the browser) sits beside its
+<filename>index</filename> and is served as static content. A request that
+leaves out the final slash, such as <literal>/orders</literal>, is redirected
+by Apache to <literal>/orders/</literal>.</para>
+
+<para>With this layout the source of a rexxlet cannot be requested: the only
+files that hold Rexx code are named <filename>index</filename>, and an
+<filename>index</filename> is always run, never sent. That is what an ordinary
+site wants, for security among other reasons. It is also the limit of the
+recipe: a site that means to show its own source, as a teaching site does,
+needs another arrangement, and the sample site of RexxHTTP for Education uses
+the extension for that reason. This layout has served well in production. It is
+given here as a recipe to start from, for a reader who knows some Apache and
+wants to try RexxHTTP by hand, and not as the one right way to lay out a
+site.</para>
+</section>
+
+<section id="install-directives-where"><title>Where the Directives Go</title>
 
 <para>Those few directives are all RexxHTTP adds.
 <emphasis role="italic">Where</emphasis> they go, and how they are activated, is
@@ -541,12 +466,13 @@ the platform's business: on Debian or Ubuntu they can live in a fragment under
 <filename>conf-available</filename>, enabled with <command>a2enconf</command> and a
 reload; on a prepackaged Windows Apache they go in the bundled
 <filename>httpd.conf</filename> or an included fragment. RexxHTTP does not care
-which, as long as the handler and the <literal>&lt;Files&gt;</literal> whitelist
-end up in effect for the directory that holds the rexxlets.</para>
+which, as long as the handler and the marking of the rexxlets
+end up in effect for the directory that holds them.</para>
 
 <para>If a rexxlet needs environment values of its own, set them the usual
 Apache way, with <literal>SetEnv</literal>, and read them back through the
 request object as <xref linkend="reqresp" xrefstyle="select:title"/> describes.</para>
+</section>
 </section>
 
 <section id="install-geometry"><title>Where RexxHTTP Sits: <literal>BASE</literal> and <literal>URLBASE</literal></title>
@@ -655,10 +581,9 @@ a 500. Set the sentinel explicitly for a document-root zone; do not leave
 <literal>URLBASE</literal> blank.</para>
 
 <para>Adjusting these on a server that already runs other things is the domain of
-whoever administers that Apache, not of the installer: the automated installer of
-<xref linkend="install-installer" xrefstyle="select:title"/> sets the pair for the
-layouts it builds, and the guidance here is for the reader configuring RexxHTTP by
-hand into an existing site.</para>
+whoever administers that Apache. The installer of RexxHTTP for Education sets
+the pair for the layout it builds; the guidance here is for the reader
+configuring RexxHTTP by hand into an existing site.</para>
 </section>
 
 <section id="install-logerrors"><title>Logging Errors</title>
@@ -689,7 +614,8 @@ no variable at all, leaves the error log as it was. It is read as
 <indexterm><primary>smoke test</primary></indexterm>
 
 <para>A minimal rexxlet confirms the montage end to end. Put this in a file
-named <filename>index</filename> in the whitelisted document root:</para>
+named <filename>index</filename> in the document root, with the whitelist of
+<xref linkend="install-mark-name" xrefstyle="select:title"/> in effect:</para>
 
 <indexterm><primary>examples</primary>
 <secondary>minimal rexxlet</secondary></indexterm>
@@ -725,6 +651,5 @@ whitelist.</para>
 which stands up its own throwaway Apache montage, exercises the whole pipeline
 and tears it down again. It is described in the test suite's own readme and is
 the same suite the project verifies every release against.</para>
-</section>
 </section>
 </chapter>

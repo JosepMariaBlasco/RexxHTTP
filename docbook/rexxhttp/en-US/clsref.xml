@@ -5,7 +5,7 @@
 ]>
 <!--#########################################################################
     #
-    # Description: RexxHTTP: Serving web content with Rexx
+    # Description: RexxHTTP: Reference
     #
     # This file is part of the RexxHTTP package
     # [See https://rexx.epbcn.com/rexxhttp/]
@@ -1648,7 +1648,8 @@ routed by no handler, and <methodname>handler</methodname> answers
 <para>This lets one file serve two roles and tell them apart: a rexxlet that is both
 reachable on its own and wired as a handler can branch on whether
 <methodname>handler</methodname> names the handler it expects. See
-<xref linkend="ex-md-two-roles" xrefstyle="select:title"/> for a worked example, and
+<citetitle pubwork="section">One File, Two Roles</citetitle>, in
+&EduBook;, for a worked example, and
 the boolean twin <xref linkend="cls-req-is-action" xrefstyle="select:title"/>.</para>
 
 </section>

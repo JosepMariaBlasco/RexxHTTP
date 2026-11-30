@@ -5,7 +5,7 @@
 ]>
 <!--#########################################################################
     #
-    # Description: RexxHTTP: Serving web content with Rexx
+    # Description: RexxHTTP: Reference
     #
     # This file is part of the RexxHTTP package
     # [See https://rexx.epbcn.com/rexxhttp/]
@@ -29,8 +29,8 @@
 <chapter id="reqresp"><title>The Request/Response Model</title>
 <indexterm><primary>request/response model</primary></indexterm>
 
-<para>The <xref linkend="tutorial" xrefstyle="select:title"/> chapter showed
-rexxlets that work without explaining why. This chapter describes the three
+<para>The <citetitle pubwork="chapter">Writing Rexxlets</citetitle> chapter of
+&EduBook; shows rexxlets that work without explaining why. This chapter describes the three
 objects RexxHTTP builds for each request, the buffering underneath the response,
 and the <emphasis role="italic">commit</emphasis>, the single point at which the
 buffered headers and body are written out. The behaviour a rexxlet author is
@@ -103,8 +103,9 @@ state, and the order in which the rexxlet performs them relative to its
 SAY instructions does not matter, because none of it
 has been serialised yet.</para>
 
-<para>This is what the introduction and the
-<xref linkend="tutorial" xrefstyle="select:title"/> chapter called
+<para>This is what the introduction, and the
+<citetitle pubwork="chapter">Writing Rexxlets</citetitle> chapter of
+&EduBook;, call
 <emphasis role="italic">lazy headers</emphasis>. A rexxlet can write half its
 page, determine from what it computed there that the content type should be
 <literal>text/html</literal> rather than the default, set it, and finish the

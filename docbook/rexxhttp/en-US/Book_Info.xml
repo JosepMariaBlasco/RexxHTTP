@@ -5,7 +5,7 @@
 ]>
 <!--#########################################################################
     #
-    # Description: RexxHTTP: Serving web content with Rexx
+    # Description: RexxHTTP: Reference
     #
     # This file is part of the RexxHTTP package
     # [See https://rexx.epbcn.com/rexxhttp/]
@@ -28,7 +28,7 @@
 -->
 <bookinfo id="book-rexxhttp">
 	<title>RexxHTTP</title>
-	<subtitle>Serving web content with Rexx</subtitle>
+	<subtitle>Reference</subtitle>
 	<productname>ooRexx Documentation</productname>
 	<productnumber>&VERSION;</productnumber>
 	<edition>&EDITION;</edition>

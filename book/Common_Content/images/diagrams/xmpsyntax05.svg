@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="345" height="145">
+         <defs>
+            <style type="text/css">
+               @namespace "http://www.w3.org/2000/svg";
+               .line                 {fill: none; stroke: #1F1F1F;}
+               .bold-line            {stroke: #0A0A0A; shape-rendering: crispEdges; stroke-width:
+               2; }
+               .thin-line            {stroke: #0F0F0F; shape-rendering: crispEdges}
+               .filled               {fill: #1F1F1F; stroke: none;}
+               text.terminal         {font-family: Verdana, Sans-serif;
+               font-size: 12px;
+               fill: #0A0A0A;
+               font-weight: bold;
+               }
+               text.nonterminal      {font-family: Verdana, Sans-serif; font-style: italic;
+               font-size: 12px;
+               fill: #0D0D0D;
+               }
+               text.regexp           {font-family: Verdana, Sans-serif;
+               font-size: 12px;
+               fill: #0F0F0F;
+               }
+               rect, circle, polygon {fill: #1F1F1F; stroke: #1F1F1F;}
+               rect.terminal         {fill: #CCCCCC; stroke: #1F1F1F;}
+               rect.nonterminal      {fill: #E3E3E3; stroke: #1F1F1F;}
+               rect.text             {fill: none; stroke: none;}
+               polygon.regexp        {fill: #EFEFEF; stroke: #1F1F1F;}
+
+            </style>
+         </defs>
+         <polygon points="9 49 1 45 1 53"/>
+         <polygon points="17 49 9 45 9 53"/>
+         <rect x="31" y="35" width="100" height="32" rx="10"/>
+         <rect x="29" y="33" width="100" height="32" class="terminal" rx="10"/>
+         <text class="terminal" x="39" y="53">STATEMENT</text>
+         <a xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#optional_choice1" xlink:title="optional_choice1">
+            <rect x="171" y="67" width="126" height="32"/>
+            <rect x="169" y="65" width="126" height="32" class="nonterminal"/>
+            <text class="nonterminal" x="179" y="85">optional_choice1</text></a>
+         <a xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#optional_choice2" xlink:title="optional_choice2">
+            <rect x="171" y="111" width="126" height="32"/>
+            <rect x="169" y="109" width="126" height="32" class="nonterminal"/>
+            <text class="nonterminal" x="179" y="129">optional_choice2</text></a>
+         <a xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#default_choice" xlink:title="default_choice">
+            <rect x="171" y="3" width="112" height="32"/>
+            <rect x="169" y="1" width="112" height="32" class="nonterminal"/>
+            <text class="nonterminal" x="179" y="21">default_choice</text></a>
+         <polygon points="335 49 343 45 343 53"/>
+         <polygon points="335 49 327 45 327 53"/>
+         <path class="line" d="M17 49 h2 M19 49 h10 M129 49 h10 M139 49 h20 M159 49 h166
+            M139 49 q10 0 10 10 v12 q0 10 10 10 M159 81 h10 M295 81 h10
+            M305 81 q10 0 10 -10 v-12 q0 -10 10 -10 M139 49 q10 0 10 10 v56 q0 10 10 10 M159 125 h10
+            M295 125 h10 M305 125 q10 0 10 -10 v-56 q0 -10 10 -10
+            M139 49 q10 0 10 -10 v-12 q0 -10 10 -10 M159 17 h10 M281 17 h10 M291 17 h14
+            M305 17 q10 0 10 10 v12 q0 10 10 10 M325 49 h3"/>
+</svg>

@@ -5,7 +5,7 @@
 ]>
 <!--#########################################################################
     #
-    # Description: RexxHTTP: Serving web content with Rexx
+    # Description: RexxHTTP: Reference
     #
     # This file is part of the RexxHTTP package
     # [See https://rexx.epbcn.com/rexxhttp/]
@@ -36,18 +36,17 @@
 <indexterm><primary>Apache</primary></indexterm>
 <indexterm><primary>HTTP protocol</primary></indexterm>
 <indexterm><primary>request/response model</primary></indexterm>
-<para>This book describes RexxHTTP, a rexxlet processor for writing
+<para>This book is the reference to RexxHTTP, a rexxlet processor for writing
 web applications in &Rexx; running as CGI programs under the Apache HTTP
-server. It opens with the basic concepts behind the web and CGI, then a short,
-hands-on tutorial, covers installation and the
-writing of rexxlets, explains the request/response model at the heart of the
-design, gives a complete reference to the four classes that RexxHTTP places at
-a rexxlet's disposal, and closes with the rationale behind the design.</para>
-<para>This book is intended for people who plan to develop web applications
-in &Rexx;. It assumes familiarity with the &Rexx; language, but no prior
-experience with the web: the opening chapter introduces the HTTP and CGI
-protocols, and the way the Apache HTTP server invokes a rexxlet, from the
-ground up.</para>
+server. It covers installation, explains the request/response model at the
+heart of the design, gives a complete reference to the four classes that
+RexxHTTP places at a rexxlet's disposal, and closes with the rationale behind
+the design.</para>
+<para>This book is intended for people who develop web applications in
+&Rexx;. It assumes familiarity with the &Rexx; language, with the HTTP and
+CGI protocols, and with the Apache HTTP server. The companion book,
+&EduBook;, starts from the ground up instead: the basic concepts behind the
+web, tutorials, and worked examples.</para>
 
 <xi:include href="Common_Content/Conventions.xml" xmlns:xi="http://www.w3.org/2001/XInclude" />
 

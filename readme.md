@@ -53,11 +53,10 @@ Installation
 ------------
 
 By hand: you tell Apache which files are rexxlets, and that `RexxHTTP.rex`
-is the program that runs them. The manual's Installation chapter explains it
-(until the reference manual is published on its own, its source is
-[`docbook/rexxhttp/en-US/install.xml`](docbook/rexxhttp/en-US/install.xml),
-section "Installing by Hand"); [`tests/http/readme.md`](tests/http/readme.md)
-describes a complete working configuration, the one the test suite sets up.
+is the program that runs them. The Installation chapter of the manual
+([rexxhttp.pdf](rexxhttp.pdf), or [`book/`](book/installation.html) as HTML)
+explains it; [`tests/http/readme.md`](tests/http/readme.md) describes a
+complete working configuration, the one the test suite sets up.
 
 For an installer that does it all, see
 [RexxHTTP for Education](https://rexx.epbcn.com/rexxhttp-education/).
@@ -91,6 +90,7 @@ Repository layout
   [`HTTP.OutputStream.cls`](src/HTTP.OutputStream.cls),
   [`HTTP.Cookie.cls`](src/HTTP.Cookie.cls)).
 - [`tests/`](tests/) — the RexxHTTP test suite and a copy of the ooRexx test framework.
+- `rexxhttp.pdf`, `book/` — the manual (the reference), built: PDF and HTML.
 - `docbook/` — the sources of the manual.
 
 Some sites that use RexxHTTP

@@ -3,9 +3,12 @@
 <!ENTITY YEAR "2006-2026">
 <!ENTITY HOLDER "Josep Maria Blasco. All rights reserved.">
 <!ENTITY VERSION "1.0">
-<!ENTITY EDITION "2026.07.10">
+<!ENTITY EDITION "2026.11.30">
 
 <!ENTITY Rexx "ooRexx">
+
+<!-- The companion book: tutorials and worked examples. -->
+<!ENTITY EduBook "<citetitle pubwork='book'>RexxHTTP for Education</citetitle>">
 
 <!ENTITY nil   "<literal>.nil</literal>">
 <!ENTITY true  "<literal>.true</literal>">

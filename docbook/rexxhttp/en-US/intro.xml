@@ -5,7 +5,7 @@
 ]>
 <!--#########################################################################
     #
-    # Description: RexxHTTP: Serving web content with Rexx
+    # Description: RexxHTTP: Reference
     #
     # This file is part of the RexxHTTP package
     # [See https://rexx.epbcn.com/rexxhttp/]
@@ -38,6 +38,30 @@ HTTP response. A rexxlet is an ordinary &Rexx; program, so the whole of
 about to build handed in as objects instead of being read out of environment
 variables by hand.</para>
 
+<para>CGI itself asks little of a program, but what it asks, it asks of every
+program. The program has to read the environment variables it needs, by their
+exact names. It has to decode the query string, and to read and decode the body
+on standard input when there is one. It has to write the response headers
+before the content, in the right form, with the blank line in the right place.
+None of this is difficult, but all of it is repeated in every program, and none
+of it is the work the program exists to do. RexxHTTP handles that machinery,
+and a rexxlet holds only the part that decides what the answer should be:</para>
+
+<indexterm><primary>examples</primary>
+<secondary>a rexxlet</secondary></indexterm>
+<example id="ex.intro">
+<title>A Rexxlet</title>
+<programlisting language="rexx">.response~content_type = "text/plain"
+Say "Hello," .request~arg("name")"!"
+</programlisting>
+</example>
+
+<para>Requested with the query string <literal>name=World</literal>, this
+rexxlet answers <computeroutput>Hello, World!</computeroutput>. The argument
+arrives decoded and is asked for by name; the content type is set with an
+assignment; the body is written with the SAY instruction; and the headers are
+sent, in their proper place, when the rexxlet ends.</para>
+
 <para>For each request RexxHTTP builds three objects. A
 <emphasis role="bold">request</emphasis> object exposes the request line,<indexterm><primary>request</primary><secondary>request object</secondary></indexterm><indexterm><primary>response</primary><secondary>response object</secondary></indexterm><indexterm><primary>output stream</primary></indexterm><indexterm><primary>buffering</primary></indexterm><indexterm><primary>lazy headers</primary></indexterm><indexterm><primary>headers</primary></indexterm><indexterm><primary>cookie</primary></indexterm><indexterm><primary>status line</primary></indexterm><indexterm><primary>commit</primary></indexterm><indexterm><primary>body</primary></indexterm><indexterm><primary>.request</primary></indexterm><indexterm><primary>.response</primary></indexterm>
 the headers and the GET/POST arguments through named methods, decoding
@@ -60,16 +84,9 @@ in detail.</para>
 <para>The remaining chapters are as follows:</para>
 
 <itemizedlist>
-<listitem><para><xref linkend="shorttut" xrefstyle="select:title"/> is a
-short practical tour that builds a few small rexxlets, as a first
-introduction before the detailed treatment.</para></listitem>
 <listitem><para><xref linkend="installation" xrefstyle="select:title"/>
-explains how to install RexxHTTP and how to configure Apache to run
-rexxlets.</para></listitem>
-<listitem><para><xref linkend="tutorial" xrefstyle="select:title"/> covers
-the same ground as the short tutorial, but more slowly and methodically,
-naming each piece and verifying every rexxlet against a running
-server.</para></listitem>
+explains how to install RexxHTTP by hand on an Apache server and how to tell
+Apache which files are rexxlets.</para></listitem>
 <listitem><para><xref linkend="reqresp" xrefstyle="select:title"/>
 describes the request and response
 model outlined above.</para></listitem>
@@ -82,6 +99,12 @@ explains why RexxHTTP is built the way it is.</para></listitem>
 reproduces the Apache License 2.0, under which RexxHTTP is
 released.</para></listitem>
 </itemizedlist>
+
+<para>This book is a reference: it does not teach how to write rexxlets step by
+step. &EduBook; does. It starts with the basic concepts behind the web and CGI,
+has two tutorials and three worked examples, and belongs to a package of the
+same name that installs Apache and RexxHTTP on a machine that has neither set
+up, with a sample site to explore.</para>
 
 <para>RexxHTTP requires &Rexx; 5.3.0 r13704 or later and Apache 2.4 or later. It is
 released under the Apache License 2.0 and published at

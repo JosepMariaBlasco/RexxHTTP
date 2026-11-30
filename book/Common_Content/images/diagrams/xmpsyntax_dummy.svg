@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="671" height="101">
+         <defs>
+            <style type="text/css">
+               @namespace "http://www.w3.org/2000/svg";
+               .line                 {fill: none; stroke: #1F1F1F;}
+               .bold-line            {stroke: #0A0A0A; shape-rendering: crispEdges; stroke-width:
+               2; }
+               .thin-line            {stroke: #0F0F0F; shape-rendering: crispEdges}
+               .filled               {fill: #1F1F1F; stroke: none;}
+               text.terminal         {font-family: Verdana, Sans-serif;
+               font-size: 12px;
+               fill: #0A0A0A;
+               font-weight: bold;
+               }
+               text.nonterminal      {font-family: Verdana, Sans-serif; font-style: italic;
+               font-size: 12px;
+               fill: #0D0D0D;
+               }
+               text.regexp           {font-family: Verdana, Sans-serif;
+               font-size: 12px;
+               fill: #0F0F0F;
+               }
+               rect, circle, polygon {fill: #1F1F1F; stroke: #1F1F1F;}
+               rect.terminal         {fill: #CCCCCC; stroke: #1F1F1F;}
+               rect.nonterminal      {fill: #E3E3E3; stroke: #1F1F1F;}
+               rect.text             {fill: none; stroke: none;}
+               polygon.regexp        {fill: #EFEFEF; stroke: #1F1F1F;}
+
+            </style>
+         </defs>
+         <polygon points="9 17 1 13 1 21"/>
+         <polygon points="17 17 9 13 9 21"/>
+         <rect x="31" y="3" width="424" height="32" rx="10"/>
+         <rect x="29" y="1" width="424" height="32" class="terminal" rx="10"/>
+         <text class="terminal" x="39" y="21">use this dummy diagram to cut out the diagrams needed for</text>
+         <rect x="475" y="3" width="176" height="32" rx="10"/>
+         <rect x="473" y="1" width="176" height="32" class="terminal" rx="10"/>
+         <text class="terminal" x="483" y="21">beginning of statement</text>
+         <rect x="31" y="67" width="176" height="32" rx="10"/>
+         <rect x="29" y="65" width="176" height="32" class="terminal" rx="10"/>
+         <text class="terminal" x="39" y="85">statement continuation</text>
+         <rect x="227" y="67" width="164" height="32" rx="10"/>
+         <rect x="225" y="65" width="164" height="32" class="terminal" rx="10"/>
+         <text class="terminal" x="235" y="85">and end of statement</text>
+         <polygon points="409 81 417 77 417 85"/>
+         <polygon points="409 81 401 77 401 85"/>
+         <path class="line" d="M17 17 h2 M19 17 h10 M453 17 h10 M463 17 h10 M649 17 h10
+            M659 17 h2 m2 0 h2 m2 0 h2 M7 81 h2 m2 0 h2 m2 0 h2 m2 0 h2 M19 81 h10 M205 81 h10
+            M215 81 h10 M389 81 h10 M399 81 h3"/>
+</svg>
