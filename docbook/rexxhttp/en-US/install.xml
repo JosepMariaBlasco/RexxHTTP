@@ -144,7 +144,7 @@ processor: on Apple Silicon the prefix is
 <filename>/opt/homebrew</filename>, on older Intel Macs it is
 <filename>/usr/local</filename>. The command <command>brew --prefix</command>
 prints the right one; the configuration file is then
-<filename><emphasis role="italic">PREFIX</emphasis>/etc/httpd/httpd.conf</filename>. Open
+<filename><replaceable>PREFIX</replaceable>/etc/httpd/httpd.conf</filename>. Open
 it in an editor. The two <literal>LoadModule</literal> lines for the modules
 RexxHTTP needs are present but commented out in the module section; remove the
 leading <literal>#</literal> from each:</para>

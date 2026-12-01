@@ -488,7 +488,7 @@ Else
 
 ::Method test_head_wrapper_get_has_body
   -- Control: the SAME wrapper under GET does deliver the fixed file, so the
-  -- HEAD emptiness above is the branch firing, not a broken servlet.
+  -- HEAD emptiness above is the branch firing, not a broken rexxlet.
   r = self~httpGet(self~url("headwrap?q=alpha"))
   self~assertContains(r~entry("body"), "FIXED PAYLOAD LINE 1", -
     "GET wrapper: the fixed file is delivered in full")

@@ -47,45 +47,46 @@
 /* Exit 0 on success, 1 on usage error, 2 if the file could not be read.     */
 /*--------------------------------------------------------------------------*/
 
-  Signal on syntax
+  Do
 
-  Parse Arg clsrefFile
-  If clsrefFile = "" Then Do
-    Say "usage: rexx gen-class-tables.rex CLSREF.xml"
-    Exit 1
-  End
+    Parse Arg clsrefFile
+    If clsrefFile = "" Then Do
+      Say "usage: rexx gen-class-tables.rex CLSREF.xml"
+      Exit 1
+    End
 
-  src = .stream~new(clsrefFile)
-  If src~open("read") \= "READY:" Then Do
-    Say "cannot read:" clsrefFile
+    src = .stream~new(clsrefFile)
+    If src~open("read") \= "READY:" Then Do
+      Say "cannot read:" clsrefFile
+      Exit 2
+    End
+    lines = .Array~new
+    Do While src~lines > 0
+      lines~append(src~linein)
+    End
+    src~close
+
+    today = Date("S")                              -- YYYYMMDD, for the marker
+
+    lines   = StripGenerated(lines)                 -- idempotency: drop old blocks first
+    classes = FindClasses(lines)
+    out     = BuildOutput(lines, classes, today)
+
+    dst = .stream~new(clsrefFile)
+    dst~open("write replace")
+    Do outLine over out
+      dst~lineout(outLine)
+    End
+    dst~close
+
+    Say classes~items "class table(s) generated in" clsrefFile
+    Exit 0
+
+  Catch e = Syntax
+    Say "gen-class-tables.rex: unexpected error, condition follows:"
+    Say "  " e~message
     Exit 2
   End
-  lines = .Array~new
-  Do While src~lines > 0
-    lines~append(src~linein)
-  End
-  src~close
-
-  today = Date("S")                              -- YYYYMMDD, for the marker
-
-  lines   = StripGenerated(lines)                 -- idempotency: drop old blocks first
-  classes = FindClasses(lines)
-  out     = BuildOutput(lines, classes, today)
-
-  dst = .stream~new(clsrefFile)
-  dst~open("write replace")
-  Do outLine over out
-    dst~lineout(outLine)
-  End
-  dst~close
-
-  Say classes~items "class table(s) generated in" clsrefFile
-  Exit 0
-
-syntax:
-  Say "gen-class-tables.rex: unexpected error, condition follows:"
-  Say "  " Condition("O")~message
-  Exit 2
 
 /*--------------------------------------------------------------------------*/
 /* StripGenerated: remove any previously generated table blocks (including  */
@@ -123,7 +124,7 @@ syntax:
 /*--------------------------------------------------------------------------*/
 /* FindClasses: walk the (already-stripped) lines and return an Array of    */
 /* ClassRec, each holding its own methods (MethodRec) in document order,    */
-/* plus the line index of the first documented method -- the insertion      */
+/* plus the line index of its first subsection -- the insertion             */
 /* point for that class's table.                                            */
 /*--------------------------------------------------------------------------*/
 ::Routine FindClasses
@@ -148,6 +149,10 @@ syntax:
           classes~append(currentClass)
         End
         When depth = 1, currentClass \== .nil Then Do
+          -- The table goes before the FIRST subsection, prose or method: the
+          -- DTD does not allow a table after a section's subsections.
+          If currentClass~firstSectionLine = .nil Then
+            currentClass~firstSectionLine = i
           strippedTitle = StripClassMethodSuffix(title)
           If strippedTitle~pos(" ") = 0 Then Do
             m = .MethodRec~new
@@ -155,8 +160,6 @@ syntax:
             m~title     = title
             m~classSide = SectionHasClassImage(lines, i)
             currentClass~methods~append(m)
-            If currentClass~firstMethodLine = .nil Then
-              currentClass~firstMethodLine = i
           End
           -- else: a prose subsection (has a blank in its title) -- not a method, skip
         End
@@ -193,15 +196,15 @@ syntax:
 
 /*--------------------------------------------------------------------------*/
 /* BuildOutput: splice each class's generated table into the line array,    */
-/* immediately before that class's first documented method.                */
+/* immediately before that class's first subsection (prose or method).     */
 /*--------------------------------------------------------------------------*/
 ::Routine BuildOutput
   Use Strict Arg lines, classes, today
 
   inserts = .Directory~new                        -- lineIndex (as string) -> Array of table lines
   Do cls over classes
-    If cls~firstMethodLine \== .nil Then
-      inserts[cls~firstMethodLine] = BuildTable(cls, today)
+    If cls~methods~items > 0 Then
+      inserts[cls~firstSectionLine] = BuildTable(cls, today)
   End
 
   out = .Array~new
@@ -374,9 +377,9 @@ syntax:
 ::Attribute id
 ::Attribute title
 ::Attribute methods
-::Attribute firstMethodLine
+::Attribute firstSectionLine
 
 ::Method init
-  Expose methods firstMethodLine
+  Expose methods firstSectionLine
   methods = .Array~new
-  firstMethodLine = .nil
+  firstSectionLine = .nil

@@ -1,8 +1,8 @@
 Use Arg request, response
 
 -- Wrapper that ALWAYS delivers the same file (headwrap.data, sitting next to
--- this servlet on disk) plus some housekeeping. This is the "particular case"
--- where the servlet KNOWS its response ahead of generating the body, so it can
+-- this rexxlet on disk) plus some housekeeping. This is the "particular case"
+-- where the rexxlet KNOWS its response ahead of generating the body, so it can
 -- answer HEAD cheaply: do the housekeeping, set the headers from the file's
 -- known size, and skip the body read. GET does the full read; HEAD stops after
 -- the headers.

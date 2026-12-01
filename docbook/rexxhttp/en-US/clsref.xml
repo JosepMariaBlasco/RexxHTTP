@@ -69,26 +69,7 @@ attributes are checked when the cookie is serialised (in practice, at <methodnam
 order.</para>
 
 
-<section id="cls-cookie-consistency"><title>Consistency Rules</title>
-
-<para>A cookie must satisfy all of these to serialise:</para>
-
-<itemizedlist>
-<listitem><para><literal>SameSite=None</literal> requires
-<literal>Secure</literal>.</para></listitem>
-<listitem><para>A name with the <literal>__Secure-</literal> prefix requires
-<literal>Secure</literal>.</para></listitem>
-<listitem><para>A name with the <literal>__Host-</literal> prefix requires
-<literal>Secure</literal>, <literal>Path=/</literal>, and no
-<literal>Domain</literal>.</para></listitem>
-</itemizedlist>
-
-<para>Prefix matching is case-insensitive, mirroring what user agents do:
-<literal>__host-</literal> is <literal>__Host-</literal>.</para>
-
-</section>
-
-<!-- $GENERATED-20260730-START rexxrefClassTable(HTTP.Cookie) -->
+<!-- $GENERATED-20261201-START rexxrefClassTable(HTTP.Cookie) -->
 <table id="cls-cookie-methods" frame="all" pgwide="1">
 <title>HTTP.Cookie Class</title>
 <tgroup cols="1">
@@ -121,7 +102,26 @@ order.</para>
 </tbody>
 </tgroup>
 </table>
-<!-- $GENERATED-20260730-END rexxrefClassTable(HTTP.Cookie) -->
+<!-- $GENERATED-20261201-END rexxrefClassTable(HTTP.Cookie) -->
+
+<section id="cls-cookie-consistency"><title>Consistency Rules</title>
+
+<para>A cookie must satisfy all of these to serialise:</para>
+
+<itemizedlist>
+<listitem><para><literal>SameSite=None</literal> requires
+<literal>Secure</literal>.</para></listitem>
+<listitem><para>A name with the <literal>__Secure-</literal> prefix requires
+<literal>Secure</literal>.</para></listitem>
+<listitem><para>A name with the <literal>__Host-</literal> prefix requires
+<literal>Secure</literal>, <literal>Path=/</literal>, and no
+<literal>Domain</literal>.</para></listitem>
+</itemizedlist>
+
+<para>Prefix matching is case-insensitive, mirroring what user agents do:
+<literal>__host-</literal> is <literal>__Host-</literal>.</para>
+
+</section>
 
 <section id="cls-cookie-new"><title>new (Class Method)</title>
 <indexterm><primary>new method</primary>
@@ -522,7 +522,7 @@ xrefstyle="select:title"/>&mdash;hands back an empty one, because having nothing
 read is emptiness rather than error.</para>
 
 
-<!-- $GENERATED-20260730-START rexxrefClassTable(HTTP.OutputStream) -->
+<!-- $GENERATED-20261201-START rexxrefClassTable(HTTP.OutputStream) -->
 <table id="cls-outputstream-methods" frame="all" pgwide="1">
 <title>HTTP.OutputStream Class</title>
 <tgroup cols="1">
@@ -563,7 +563,7 @@ read is emptiness rather than error.</para>
 </tbody>
 </tgroup>
 </table>
-<!-- $GENERATED-20260730-END rexxrefClassTable(HTTP.OutputStream) -->
+<!-- $GENERATED-20261201-END rexxrefClassTable(HTTP.OutputStream) -->
 
 <section id="cls-os-new"><title>new (Class Method)</title>
 <indexterm><primary>new method</primary>
@@ -1121,6 +1121,56 @@ well-formed; and creating the request has set the current directory to the
 directory of the rexxlet file, so relative paths in the rexxlet resolve next to
 it.</para>
 
+<!-- $GENERATED-20261201-START rexxrefClassTable(HTTP.Request) -->
+<table id="cls-request-methods" frame="all" pgwide="1">
+<title>HTTP.Request Class</title>
+<tgroup cols="1">
+<tbody>
+ <row><entry align="center"><emphasis role="bold">HTTP.Request</emphasis></entry>
+ </row>
+ <row><entry>
+  <simplelist>
+   <member><xref linkend="cls-req-class-decodeform" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-req-class-decodeuricomponent" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-req-new" xrefstyle="select:title"/></member>
+  </simplelist>
+  <simplelist columns="3">
+   <member><xref linkend="cls-req-bracket" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-req-arg" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-req-content-length" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-req-content-type" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-req-cookie" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-req-decodeform" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-req-decodeuricomponent" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-req-document-uri" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-req-filename" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-req-handler" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-req-is-action" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-req-method" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-req-path-info" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-req-path-translated" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-req-post-string" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-req-query-string" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-req-request-method" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-req-request-uri" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-req-request-url" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-req-rexxhttp-dir" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-req-rexxhttp-url" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-req-script-filename" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-req-script-name" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-req-system-version" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-req-transfer-encoding" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-req-unknown" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-req-unparseduri" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-req-uri" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-req-validate" xrefstyle="select:title"/></member>
+  </simplelist>
+ </entry></row>
+</tbody>
+</tgroup>
+</table>
+<!-- $GENERATED-20261201-END rexxrefClassTable(HTTP.Request) -->
+
 <section id="cls-req-envpool"><title>The Environment Pool</title>
 <indexterm><primary>environment pool</primary></indexterm>
 
@@ -1219,56 +1269,6 @@ encoding, applied to both sides of each pair as
 <computeroutput>arg("user name")</computeroutput>.</para>
 
 </section>
-
-<!-- $GENERATED-20260730-START rexxrefClassTable(HTTP.Request) -->
-<table id="cls-request-methods" frame="all" pgwide="1">
-<title>HTTP.Request Class</title>
-<tgroup cols="1">
-<tbody>
- <row><entry align="center"><emphasis role="bold">HTTP.Request</emphasis></entry>
- </row>
- <row><entry>
-  <simplelist>
-   <member><xref linkend="cls-req-class-decodeform" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-req-class-decodeuricomponent" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-req-new" xrefstyle="select:title"/></member>
-  </simplelist>
-  <simplelist columns="3">
-   <member><xref linkend="cls-req-bracket" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-req-arg" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-req-content-length" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-req-content-type" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-req-cookie" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-req-decodeform" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-req-decodeuricomponent" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-req-document-uri" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-req-filename" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-req-handler" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-req-is-action" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-req-method" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-req-path-info" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-req-path-translated" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-req-post-string" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-req-query-string" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-req-request-method" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-req-request-uri" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-req-request-url" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-req-rexxhttp-dir" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-req-rexxhttp-url" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-req-script-filename" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-req-script-name" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-req-system-version" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-req-transfer-encoding" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-req-unknown" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-req-unparseduri" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-req-uri" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-req-validate" xrefstyle="select:title"/></member>
-  </simplelist>
- </entry></row>
-</tbody>
-</tgroup>
-</table>
-<!-- $GENERATED-20260730-END rexxrefClassTable(HTTP.Request) -->
 
 <section id="cls-req-new"><title>new (Class Method)</title>
 <indexterm><primary>new method</primary>
@@ -2123,6 +2123,46 @@ returns, the processor issues a final flush, so a rexxlet that never touches the
 response object beyond SAY still produces a complete,
 well-formed response.</para>
 
+<!-- $GENERATED-20261201-START rexxrefClassTable(HTTP.Response) -->
+<table id="cls-response-methods" frame="all" pgwide="1">
+<title>HTTP.Response Class</title>
+<tgroup cols="1">
+<tbody>
+ <row><entry align="center"><emphasis role="bold">HTTP.Response</emphasis></entry>
+ </row>
+ <row><entry>
+  <simplelist>
+   <member><xref linkend="cls-resp-class-encodeform" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-resp-class-encodehtml" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-resp-class-encodeuri" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-resp-class-encodeuricomponent" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-resp-new" xrefstyle="select:title"/></member>
+  </simplelist>
+  <simplelist columns="3">
+   <member><xref linkend="cls-resp-atget" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-resp-atput" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-resp-404" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-resp-addcookie" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-resp-commit" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-resp-committed" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-resp-committing" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-resp-encodeform" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-resp-encodehtml" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-resp-encodeuri" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-resp-encodeuricomponent" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-resp-error" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-resp-flush" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-resp-output" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-resp-redirect" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-resp-statusreason" xrefstyle="select:title"/></member>
+   <member><xref linkend="cls-resp-unknown" xrefstyle="select:title"/></member>
+  </simplelist>
+ </entry></row>
+</tbody>
+</tgroup>
+</table>
+<!-- $GENERATED-20261201-END rexxrefClassTable(HTTP.Response) -->
+
 <section id="cls-resp-headers"><title>Headers, and the Two Ways to Name Them</title>
 <indexterm><primary>headers</primary></indexterm>
 
@@ -2217,46 +2257,6 @@ goes with a code is supplied by <methodname>statusReason</methodname>.</para>
 </section>
 
 <!-- ============ Class methods (encoders) ============ -->
-
-<!-- $GENERATED-20260730-START rexxrefClassTable(HTTP.Response) -->
-<table id="cls-response-methods" frame="all" pgwide="1">
-<title>HTTP.Response Class</title>
-<tgroup cols="1">
-<tbody>
- <row><entry align="center"><emphasis role="bold">HTTP.Response</emphasis></entry>
- </row>
- <row><entry>
-  <simplelist>
-   <member><xref linkend="cls-resp-class-encodeform" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-resp-class-encodehtml" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-resp-class-encodeuri" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-resp-class-encodeuricomponent" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-resp-new" xrefstyle="select:title"/></member>
-  </simplelist>
-  <simplelist columns="3">
-   <member><xref linkend="cls-resp-atget" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-resp-atput" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-resp-404" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-resp-addcookie" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-resp-commit" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-resp-committed" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-resp-committing" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-resp-encodeform" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-resp-encodehtml" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-resp-encodeuri" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-resp-encodeuricomponent" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-resp-error" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-resp-flush" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-resp-output" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-resp-redirect" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-resp-statusreason" xrefstyle="select:title"/></member>
-   <member><xref linkend="cls-resp-unknown" xrefstyle="select:title"/></member>
-  </simplelist>
- </entry></row>
-</tbody>
-</tgroup>
-</table>
-<!-- $GENERATED-20260730-END rexxrefClassTable(HTTP.Response) -->
 
 <section id="cls-resp-new"><title>new (Class Method)</title>
 <indexterm><primary>new method</primary>
@@ -2689,7 +2689,10 @@ xrefstyle="select:title"/>.</para>
 has <emphasis role="bold">not</emphasis> been committed, any body the rexxlet had
 written so far is discarded, the status and a <literal>text/html</literal> content
 type are set, and the error page replaces the buffered body; the normal flush then
-sends it. If the response <emphasis role="bold">has</emphasis> been committed (the head has already reached the client, so the status can no longer be changed), <methodname>error</methodname> raises a <computeroutput>Syntax</computeroutput>
+sends it. Only the body is discarded: the headers and the cookies that were set
+before the call are sent with the error page (so a <literal>401</literal> can carry
+its <literal>WWW-Authenticate</literal> header), and, as nothing has been committed
+yet, headers can still be set after it. If the response <emphasis role="bold">has</emphasis> been committed (the head has already reached the client, so the status can no longer be changed), <methodname>error</methodname> raises a <computeroutput>Syntax</computeroutput>
 condition rather than pretend to do the impossible. That is the general rule for a
 committed head rather than a quirk of <methodname>error</methodname>; the rule and
 the methods it governs are set out under
