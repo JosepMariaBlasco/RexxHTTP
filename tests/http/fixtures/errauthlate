@@ -1,0 +1,5 @@
+Use Arg request, response
+-- A 401 with its challenge, the header set AFTER error(): error() does not
+-- commit, so headers can still be set.
+rc = response~error(401, "who are you")
+response~www_authenticate = 'Basic realm="test"'

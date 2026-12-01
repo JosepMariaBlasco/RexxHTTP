@@ -77,9 +77,10 @@
     -- We keep NO bookkeeping flag for "did we push?". The single source of
     -- truth is the stack itself: .output~current is the destination on top,
     -- and it is our buffer if and only if it isA HTTP.OutputStream. The
-    -- FINALLY clause below decides whether to pop by asking that question --
-    -- so error(), which pops on its own, can never desynchronise a flag from
-    -- the real stack state (the double-pop bug). current is a READ, not
+    -- FINALLY clause below decides whether to pop by asking that question,
+    -- so a rexxlet that pops or pushes .output itself can never
+    -- desynchronise a flag from the real stack state (the double-pop bug:
+    -- error() used to pop on its own). current is a READ, not
     -- a pop, and on an un-redirected stack it returns STDOUT (a .Stream),
     -- never .NIL, so the test is safe to ask in any state.
    .output~destination(bufferedOutput)
@@ -91,9 +92,9 @@
         -- Restore the previous output stream, however the rexxlet ended (it
         -- returned, or it left a condition that the CATCH below handles):
         -- an error page is written to the CGI stream, not into the buffer.
-        -- Only if our buffer is still on top: a rexxlet that called
-        -- error()/404() already popped it, and popping again would empty
-        -- the stack and leave .output on .NIL.
+        -- Only if our buffer is still on top: if the rexxlet popped it
+        -- itself, popping again would empty the stack and leave .output
+        -- on .NIL.
         If .output~current~isA(.HTTP.OutputStream) Then .output~destination
       End
     Catch uncaught = Any
@@ -247,11 +248,14 @@ ConfigFailure:
   reason = config~description
   If .response~isA(.HTTP.Response) Then Do
     -- A live, untouched response: let error() reset the body, set the 500
-    -- status/type and HTML-escape the reason, then commit so the headers and
-    -- page actually go out. If it is already committed, the headers are on
-    -- the wire; we simply stop without corrupting the stream.
+    -- status/type and HTML-escape the reason, then flush so the headers and
+    -- the page actually go out (error() only fills the response; we Exit
+    -- below, and never reach the flush of the main flow). If it is already
+    -- committed, the headers are on the wire; we simply stop without
+    -- corrupting the stream.
     If \.response~committed, \.response~committing Then Do
      .response~error(500, reason)
+     .response~flush
     End
   End
   Else Do

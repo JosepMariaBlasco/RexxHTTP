@@ -1225,18 +1225,31 @@ Else
     "the handler still reports the error after a committed crash")
 
 /******************************************************************************/
-/* error() double-pop: a rexxlet that calls error()/404() -- which pops       */
-/* .output itself -- and THEN fails must NOT vanish. Before the fix the       */
-/* processor popped .output a second time (it trusted an outputRedirected     */
-/* flag error() could not update), .output fell to .NIL, and the Syntax       */
-/* handler died on its first Say (97.1), so the client got a pristine 404 and */
-/* the real failure was lost from both the response and error.log. The fix    */
-/* removes the flag: both the normal path and the handler ask the stack       */
-/* itself (.output~current isA HTTP.OutputStream) before popping, so          */
-/* error()'s own pop can never desynchronise anything. Fixture: errthenfail   */
-/* (error(404) then 1/0). The property under test is that the SECOND failure  */
-/* surfaces.                                                                  */
+/* error() then a failure: a rexxlet that calls error()/404() and THEN fails  */
+/* must NOT vanish. error() only fills the response (status, content type,    */
+/* page in the buffer), so the processor's error page replaces it: a 500 that */
+/* names the real failure. Historically error() popped .output itself and     */
+/* wrote straight to the CGI stream; the processor popped a second time (it   */
+/* trusted an outputRedirected flag error() could not update), .output fell   */
+/* to .NIL, and the handler died on its first Say (97.1), so the client got a */
+/* pristine 404 and the real failure was lost. The processor asks the stack   */
+/* itself (.output~current isA HTTP.OutputStream) before popping. Fixture:    */
+/* errthenfail (error(404) then 1/0). The property under test is that the     */
+/* SECOND failure surfaces.                                                   */
 /******************************************************************************/
+
+::Method test_errthenfail_status_500
+  -- Nothing was committed by error(), so the status is the handler's 500,
+  -- not the 404 that error() had set.
+  r = self~httpGet(self~url("errthenfail"))
+  self~assertEquals("500", r~entry("status"), -
+    "a failure after error() is a 500, not the status error() had set")
+
+::Method test_errthenfail_drops_the_error_page
+  -- The page error() had buffered is not sent: only the handler's report.
+  r = self~httpGet(self~url("errthenfail"))
+  self~assertNotContains(r~entry("body"), "<p>recurso ausente</p>", -
+    "the page buffered by error() is not sent after a later failure")
 
 ::Method test_errthenfail_surfaces_error_page
   -- The decisive assertion: the handler's error page must reach the client,
@@ -1258,6 +1271,70 @@ Else
   r = self~httpGet(self~url("errthenfail"))
   self~assertNotContains(r~entry("body"), "should not reach here", -
     "execution stops at the failure, not after it")
+
+/******************************************************************************/
+/* error() discards the body, not the head. The status and the content type   */
+/* go to the headers directory and the page to the buffer, as redirect() does */
+/* with its Location, and the normal flush sends them: the cookies and the    */
+/* headers set before error() go out with the error page, and headers can     */
+/* still be set after it. Fixtures: errkeep (cookie, two headers and a body,  */
+/* then error(403)), errauth and errauthlate (error(401) with its             */
+/* WWW-Authenticate set before and after), errtwice (two calls).              */
+/******************************************************************************/
+
+::Method test_error_keeps_status
+  r = self~httpGet(self~url("errkeep"))
+  self~assertEquals("403", r~entry("status"), -
+    "error(403) after a cookie and headers returns HTTP 403")
+
+::Method test_error_keeps_cookie
+  r = self~httpGet(self~url("errkeep"))
+  self~assertHeader(r~entry("headers"), "Set-Cookie", "session=abc123", -
+    "a cookie added before error() is sent with the error")
+
+::Method test_error_keeps_headers
+  r = self~httpGet(self~url("errkeep"))
+  self~assertHeader(r~entry("headers"), "X-Before", "kept", -
+    "a header set before error() is sent with the error")
+  self~assertHeader(r~entry("headers"), "Cache-Control", "no-store", -
+    "a second header set before error() is sent with the error")
+
+::Method test_error_keeps_head_drops_body
+  -- The body written before error() is still discarded, and the page is
+  -- the error page.
+  r = self~httpGet(self~url("errkeep"))
+  self~assertNotContains(r~entry("body"), "VANISH_ME", -
+    "the body written before error() is discarded")
+  self~assertContains(r~entry("body"), "<p>denied</p>", -
+    "the error page is sent")
+  self~assertHeader(r~entry("headers"), "Content-Type", "text/html", -
+    "the error page is text/html")
+
+::Method test_error_401_challenge_set_before
+  r = self~httpGet(self~url("errauth"))
+  self~assertEquals("401", r~entry("status"), -
+    "error(401) returns HTTP 401")
+  self~assertHeader(r~entry("headers"), "WWW-Authenticate", 'Basic realm="test"', -
+    "a WWW-Authenticate set before error(401) is sent")
+
+::Method test_error_401_challenge_set_after
+  -- error() does not commit: a header can still be set after it.
+  r = self~httpGet(self~url("errauthlate"))
+  self~assertEquals("401", r~entry("status"), -
+    "error(401) followed by a header is still HTTP 401")
+  self~assertHeader(r~entry("headers"), "WWW-Authenticate", 'Basic realm="test"', -
+    "a WWW-Authenticate set after error(401) is sent")
+  self~assertNotContains(r~entry("body"), "Internal server error", -
+    "setting a header after error() does not fail")
+
+::Method test_error_twice_second_wins
+  r = self~httpGet(self~url("errtwice"))
+  self~assertEquals("410", r~entry("status"), -
+    "of two error() calls, the status is the second one's")
+  self~assertContains(r~entry("body"), "<p>second</p>", -
+    "of two error() calls, the page is the second one's")
+  self~assertNotContains(r~entry("body"), "<p>first</p>", -
+    "the page of the first error() call is discarded")
 
 /******************************************************************************/
 /* CR/LF rejection: a header value, redirect location, or cookie value        */

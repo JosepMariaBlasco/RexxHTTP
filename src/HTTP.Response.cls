@@ -379,9 +379,17 @@
 -- Otherwise it returns 0, so the one-line idiom "Exit .response~error(404)"
 -- works.
 --
+-- Same discipline as redirect: the status and the content type go to the
+-- headers directory and the page goes to the buffer, and the normal flush
+-- sends them. error discards the BODY, not the head: the headers and the
+-- cookies that were set before the call are sent with the error (a 401 can
+-- carry its WWW-Authenticate), and, as nothing is committed yet, headers
+-- can still be set after it. The page is written to the buffered stream
+-- itself, not with Say, so it does not matter where .output points.
+--
 
 ::Method error
-  Expose output headers committed
+  Expose output headers
 
   Use Strict Arg status, detail = ""
 
@@ -397,35 +405,30 @@
   reason = self~statusReason(status)
   title  = status reason
 
-  If .output~current~isA( .HTTP.OutputStream ) Then
-   .output~destination
+  headers["STATUS"]       = status reason
+  headers["CONTENT-TYPE"] = "text/html; charset=utf-8"
 
-  Say "Content-type: text/html; charset=utf-8"
-  Say "Status:" status reason
-  Say ""
-
-  Say "<!DOCTYPE html>"
-  Say "<html lang=""en"">"
-  Say "<head>"
-  Say "<meta charset=""utf-8"">"
-  Say "<meta name=""viewport"" content=""width=device-width, initial-scale=1"">"
-  Say "<title>"self~encodeHTML(title)"</title>"
-  Say "<style>"
-  Say "  body{font:16px/1.5 system-ui,sans-serif;max-width:40rem;"-
-        "margin:4rem auto;padding:0 1.5rem;color:#1a1a1a}"
-  Say "  h1{font-size:1.5rem;margin:0 0 .5rem}"
-  Say "  .code{color:#888;font-variant-numeric:tabular-nums}"
-  Say "  p{margin:.5rem 0;color:#444}"
-  Say "</style>"
-  Say "</head>"
-  Say "<body>"
-  Say "<h1><span class=""code"">"status"</span>" self~encodeHTML(reason)"</h1>"
+  output~say("<!DOCTYPE html>")
+  output~say("<html lang=""en"">")
+  output~say("<head>")
+  output~say("<meta charset=""utf-8"">")
+  output~say("<meta name=""viewport"" content=""width=device-width, initial-scale=1"">")
+  output~say("<title>"self~encodeHTML(title)"</title>")
+  output~say("<style>")
+  output~say("  body{font:16px/1.5 system-ui,sans-serif;max-width:40rem;"-
+             "margin:4rem auto;padding:0 1.5rem;color:#1a1a1a}")
+  output~say("  h1{font-size:1.5rem;margin:0 0 .5rem}")
+  output~say("  .code{color:#888;font-variant-numeric:tabular-nums}")
+  output~say("  p{margin:.5rem 0;color:#444}")
+  output~say("</style>")
+  output~say("</head>")
+  output~say("<body>")
+  output~say("<h1><span class=""code"">"status"</span>" self~encodeHTML(reason)"</h1>")
   If detail \== "" Then
-    Say "<p>"self~encodeHTML(detail)"</p>"
-  Say "</body>"
-  Say "</html>"
+    output~say("<p>"self~encodeHTML(detail)"</p>")
+  output~say("</body>")
+  output~say("</html>")
 
-  committed = .True
   Return 0
 
 --------------------------------------------------------------------------------

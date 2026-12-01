@@ -188,7 +188,11 @@ Errors and redirects:
 | `errgen`    | `error(503)` with no message                              |
 | `errescape` | Error message with characters needing HTML-escaping       |
 | `errreset`  | Body written before `error()` is discarded                |
-| `errthenfail`| `error()` then a further failure (double-pop guard, v98) |
+| `errkeep`   | Cookie and headers set before `error()` are sent          |
+| `errauth`   | `error(401)` with `WWW-Authenticate` set before it        |
+| `errauthlate`| `error(401)` with `WWW-Authenticate` set after it        |
+| `errtwice`  | Two `error()` calls: the second one wins                  |
+| `errthenfail`| `error()` then a further failure: a 500 naming it        |
 | `rdr`       | `redirect()` to a path (default status)                   |
 | `rdr301`    | `redirect(..., 301)`                                      |
 | `rdr303`    | `redirect(..., 303)`                                      |

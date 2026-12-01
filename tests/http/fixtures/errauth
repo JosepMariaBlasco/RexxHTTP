@@ -1,0 +1,4 @@
+Use Arg request, response
+-- A 401 with its challenge, the header set BEFORE error().
+response~www_authenticate = 'Basic realm="test"'
+Exit response~error(401, "who are you")

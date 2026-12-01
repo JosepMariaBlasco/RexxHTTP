@@ -1,0 +1,11 @@
+Use Arg request, response
+-- error() discards the body, not the head: the cookie and the headers set
+-- before the call go out with the error page.
+c = .HTTP.Cookie~new("session")
+c~value = "abc123"
+c~path = "/"
+response~addcookie(c)
+response~x_before = "kept"
+response~cache_control = "no-store"
+Say "VANISH_ME"
+Exit response~error(403, "denied")

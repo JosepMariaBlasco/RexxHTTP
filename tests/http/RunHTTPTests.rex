@@ -115,6 +115,7 @@
              "envpool enc" -
              "urlprobe urlnobar urlremap" -
              "crlfhdr crlfrdr crlfck" -
+             "errkeep errauth errauthlate errtwice" -
              "errthenfail chunkecho methodbody ctnorm ctnormsp ctnormqm ctnormws argopt arroutopt headwrap nrdy"
 
   -- Per-fixture SetEnv lines for the .htaccess block. Each entry is an

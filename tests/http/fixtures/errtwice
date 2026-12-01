@@ -1,0 +1,4 @@
+Use Arg request, response
+-- Two error() calls: the second replaces the first (status and page).
+rc = response~error(404, "first")
+Exit response~error(410, "second")
