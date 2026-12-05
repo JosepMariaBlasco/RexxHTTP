@@ -23,7 +23,7 @@
 /* 20261121         The run is a DO block: CATCH reports SYNTAX errors and    */
 /*                  RexxHTTP.ConfigError, FINALLY restores .output; a         */
 /*                  condition thrown by a rexxlet gets a 500 page too; needs  */
-/*                  ooRexx 5.3.0 r13572                                       */
+/*                  ooRexx 5.3.0 r13807                                       */
 /*                  REXXHTTP_LOGERRORS=1: error reports also go to stderr     */
 /* 20261130         The 404, 400 and 500 pages written here escape what they  */
 /*                  reflect from the request (HTML): the 400 page showed a    */

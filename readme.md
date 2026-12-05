@@ -45,7 +45,7 @@ Download
 Requirements
 ------------
 
-- [ooRexx](https://www.oorexx.org/) 5.3.0 r13704 or later.
+- [ooRexx](https://www.oorexx.org/) 5.3.0 r13807 or later.
 - [Apache](https://httpd.apache.org/) 2.4 or later,
   with `cgid` and `actions` enabled.
 
