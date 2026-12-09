@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- RexxHTTP under Tomcat: the minimal WEB-INF/web.xml of a web application
+     whose *.rxl files are rexxlets. build.rex uses it when the site has no
+     WEB-INF/web.xml of its own. See tomcat/readme.md, and the chapter
+     "Running RexxHTTP under Tomcat" of the manual. -->
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+         version="6.0">
+
+  <servlet>
+    <servlet-name>RexxHTTP</servlet-name>
+    <servlet-class>org.rexxla.rexxhttp.RexxHTTPServlet</servlet-class>
+    <!-- All optional (tomcat/readme.md has the whole list):
+    <init-param><param-name>rexx</param-name><param-value>/usr/local/bin/rexx</param-value></init-param>
+    <init-param><param-name>REXX_PATH</param-name><param-value>/lib</param-value></init-param>
+    <init-param><param-name>timeout</param-name><param-value>300</param-value></init-param>
+    A rexxlet used as the handler of other files (Apache: Action + AddHandler);
+    map *.md to the servlet too:
+    <init-param><param-name>handler.md</param-name><param-value>markdown /lib/markdown.rxl</param-value></init-param>
+    -->
+  </servlet>
+
+  <servlet-mapping>
+    <servlet-name>RexxHTTP</servlet-name>
+    <url-pattern>*.rxl</url-pattern>
+  </servlet-mapping>
+
+  <!-- A rexxlet with a path after its name (/report.rxl/2026/12) -->
+  <filter>
+    <filter-name>RexxHTTPTail</filter-name>
+    <filter-class>org.rexxla.rexxhttp.RexxHTTPTailFilter</filter-class>
+    <!-- the extensions that may have a path after them (default "rxl"):
+    <init-param><param-name>extensions</param-name><param-value>rxl md</param-value></init-param>
+    -->
+  </filter>
+  <filter-mapping>
+    <filter-name>RexxHTTPTail</filter-name>
+    <url-pattern>/*</url-pattern>
+  </filter-mapping>
+
+  <welcome-file-list>
+    <welcome-file>index.rxl</welcome-file>
+  </welcome-file-list>
+</web-app>

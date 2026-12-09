@@ -1,0 +1,231 @@
+<?xml version='1.0' encoding='utf-8' ?>
+<!DOCTYPE chapter PUBLIC "-//OASIS//DTD DocBook XML V4.5//EN" "http://www.oasis-open.org/docbook/xml/4.5/docbookx.dtd" [
+<!ENTITY % BOOK_ENTITIES SYSTEM "rexxhttp.ent">
+%BOOK_ENTITIES;
+]>
+<!--#########################################################################
+    #
+    # Description: RexxHTTP: Running RexxHTTP under Tomcat
+    #
+    # This file is part of the RexxHTTP package
+    # [See https://rexx.epbcn.com/rexxhttp/]
+    #
+    # Copyright (c) 2006-2026 Josep Maria Blasco <josep.maria.blasco@epbcn.com>
+    #
+    # Licensed under the Apache License, Version 2.0 (the "License");
+    # you may not use this file except in compliance with the License.
+    # You may obtain a copy of the License at
+    #
+    #     https://www.apache.org/licenses/LICENSE-2.0
+    #
+    # Unless required by applicable law or agreed to in writing, software
+    # distributed under the License is distributed on an "AS IS" BASIS,
+    # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    # See the License for the specific language governing permissions and
+    # limitations under the License.
+    #
+    #########################################################################
+-->
+<chapter id="tomcat"><title>Running RexxHTTP under Tomcat</title>
+<indexterm><primary>Tomcat</primary></indexterm>
+<indexterm><primary>adapter</primary><secondary>for Tomcat</secondary></indexterm>
+
+<para>Apache Tomcat serves Java web applications, and many courses teach it next
+to Apache. It can serve rexxlets too, through an adapter that comes with
+RexxHTTP, in its <filename>tomcat</filename> folder: a servlet and a filter,
+written by Rony G. Flatscher. The adapter reaches the processor through the
+neutral invocation contract
+(<xref linkend="install-neutral" xrefstyle="select:title"/>), so rexxlets run
+under Tomcat unchanged, and the request object answers as it does under
+Apache.</para>
+
+<para>The adapter is <emphasis role="bold">experimental</emphasis>: it has been
+tested on Linux, with Tomcat 10.1 and 11; Windows and macOS are not tested
+yet.</para>
+
+<section id="tomcat-why"><title>Why an Adapter</title>
+<indexterm><primary>CGI</primary><secondary>under Tomcat</secondary></indexterm>
+
+<para>Tomcat has CGI support of its own, but RexxHTTP cannot run on it. It has
+no <literal>Action</literal>: it runs only the programs placed below one
+folder, and a request for <filename>report.rxl</filename> cannot be handed to
+<filename>RexxHTTP.rex</filename> with the rexxlet's name. It sets fewer
+variables, passes only some request headers, and does not treat a
+<literal>Location</literal> header without a <literal>Status</literal> as a
+redirect. The file <filename>tomcat/apache-vs-tomcat-cgi.md</filename> lists the
+differences, with their sources.</para>
+
+<para>The adapter takes the place of Tomcat's CGI support for rexxlets. For
+each request it sets the variables of the neutral contract and the usual CGI
+ones, starts <command>rexx RexxHTTP.rex</command>, gives it the request's body
+on its standard input, and sends the headers and the body that the processor
+writes to the client. What the processor writes to its standard error goes to
+Tomcat's log.</para>
+</section>
+
+<section id="tomcat-build"><title>Building</title>
+<indexterm><primary>build.rex</primary></indexterm>
+<indexterm><primary>WAR file</primary></indexterm>
+
+<para>The adapter needs a JDK 17 or later (<command>javac</command> and
+<command>jar</command> on the <envar>PATH</envar>) and Tomcat 10.1 or 11, whose
+<filename>lib/servlet-api.jar</filename> it is compiled against.
+<filename>tomcat/build.rex</filename> builds it:</para>
+
+<programlisting>rexx build.rex <replaceable>catalina_home</replaceable>
+</programlisting>
+
+<para>compiles the servlet and the filter into
+<filename>out/rexxhttp-servlet.jar</filename>, next to the program. Given a
+folder of rexxlets and other files, it also assembles a web application:</para>
+
+<programlisting>rexx build.rex <replaceable>catalina_home</replaceable> <replaceable>site</replaceable> <replaceable>name</replaceable>
+</programlisting>
+
+<para>makes <filename>out/<replaceable>name</replaceable>/</filename> and the same
+packed as <filename>out/<replaceable>name</replaceable>.war</filename> (the
+default name is <literal>rexxhttp</literal>). Copied into Tomcat's
+<filename>webapps</filename> folder, either is served at
+<literal>/<replaceable>name</replaceable>/</literal>.</para>
+</section>
+
+<section id="tomcat-webapp"><title>The Web Application</title>
+<indexterm><primary>web.xml</primary></indexterm>
+
+<para>A web application serves rexxlets with three things, which
+<filename>build.rex</filename> puts in place:</para>
+
+<variablelist>
+<varlistentry>
+<term><filename>WEB-INF/lib/rexxhttp-servlet.jar</filename></term>
+<listitem><para>The servlet and the filter.</para></listitem>
+</varlistentry>
+<varlistentry>
+<term><filename>WEB-INF/rexxhttp/</filename></term>
+<listitem><para>The processor: <filename>RexxHTTP.rex</filename> and its
+classes. Nothing under <filename>WEB-INF</filename> is ever served, so no
+browser can reach it.</para></listitem>
+</varlistentry>
+<varlistentry>
+<term><filename>WEB-INF/web.xml</filename></term>
+<listitem><para>The servlet mapped to <literal>*.rxl</literal>, and the filter
+mapped to <literal>/*</literal> for a rexxlet with a path after its name. A site
+that has no <filename>web.xml</filename> of its own gets
+<filename>tomcat/web.xml</filename>, which does just that and makes
+<filename>index.rxl</filename> the welcome file.</para></listitem>
+</varlistentry>
+</variablelist>
+
+<para>Every <filename>*.rxl</filename> file of the application is then a
+rexxlet:</para>
+
+<programlisting language="rexx">.response~content_type = "text/plain"
+Say "Hello from Tomcat!"
+</programlisting>
+
+<para>The zone is the web application itself: <literal>REXXHTTP_BASE</literal>
+is its folder, and <literal>REXXHTTP_URLBASE</literal> its URL prefix
+(<literal>*</literal> for Tomcat's <literal>ROOT</literal> application). Index
+files are Tomcat's welcome files, set in <filename>web.xml</filename>.</para>
+</section>
+
+<section id="tomcat-settings"><title>Settings</title>
+<indexterm><primary>init parameters</primary></indexterm>
+
+<para>The servlet takes these init parameters in
+<filename>web.xml</filename>; all are optional.</para>
+
+<variablelist>
+<varlistentry>
+<term><literal>rexx</literal></term>
+<listitem><para>The ooRexx interpreter. By default, <command>rexx</command>
+from Tomcat's <envar>PATH</envar>.</para></listitem>
+</varlistentry>
+<varlistentry>
+<term><literal>processor</literal></term>
+<listitem><para><filename>RexxHTTP.rex</filename>, as a path in the
+application or on disk. By default,
+<filename>/WEB-INF/rexxhttp/RexxHTTP.rex</filename>.</para></listitem>
+</varlistentry>
+<varlistentry>
+<term><literal>REXX_PATH</literal></term>
+<listitem><para>Where <literal>::Requires</literal> looks. An entry naming a
+folder of the application (<filename>/lib</filename>) is taken there; on
+Windows, entries are separated by semicolons.</para></listitem>
+</varlistentry>
+<varlistentry>
+<term><literal>handler.<replaceable>EXT</replaceable></literal></term>
+<listitem><para>A rexxlet that serves every
+<filename>*.<replaceable>EXT</replaceable></filename> file, as the handler named
+first: <literal>markdown /lib/markdown.rxl</literal>. It is what
+<literal>Action</literal> and <literal>AddHandler</literal> do under Apache.
+<literal>*.<replaceable>EXT</replaceable></literal> must be mapped to the
+servlet too.</para></listitem>
+</varlistentry>
+<varlistentry>
+<term><literal>timeout</literal></term>
+<listitem><para>The seconds a rexxlet may run before its process is killed,
+as Apache's <literal>Timeout</literal> does. By default 300;
+<literal>0</literal>, no limit.</para></listitem>
+</varlistentry>
+<varlistentry>
+<term><literal>env.<replaceable>NAME</replaceable></literal></term>
+<listitem><para>Another environment variable for the processor. Tomcat has no
+<literal>SetEnv</literal>: <literal>env.REXXHTTP_LOGERRORS</literal> or
+<literal>env.REXXHTTP_ARGPOLICY</literal> take its place.</para></listitem>
+</varlistentry>
+</variablelist>
+
+<para>The filter takes two: <literal>servlet</literal>, the servlet's name in
+<filename>web.xml</filename> (by default <literal>RexxHTTP</literal>), and
+<literal>extensions</literal>, the extensions that may have a path after them
+(by default <literal>rxl</literal>; <literal>rxl md</literal> lets
+<literal>/notes/readme.md/x/y</literal> reach the handler of
+<filename>.md</filename> files).</para>
+
+<para>A rexxlet that serves Markdown files, with a class of its own in
+<filename>/lib</filename>, is configured like this:</para>
+
+<programlisting><?dbfo keep-together="always"?>&lt;servlet&gt;
+  &lt;servlet-name&gt;RexxHTTP&lt;/servlet-name&gt;
+  &lt;servlet-class&gt;org.rexxla.rexxhttp.RexxHTTPServlet&lt;/servlet-class&gt;
+  &lt;init-param&gt;
+    &lt;param-name&gt;REXX_PATH&lt;/param-name&gt;
+    &lt;param-value&gt;/lib&lt;/param-value&gt;
+  &lt;/init-param&gt;
+  &lt;init-param&gt;
+    &lt;param-name&gt;handler.md&lt;/param-name&gt;
+    &lt;param-value&gt;markdown /lib/markdown.rxl&lt;/param-value&gt;
+  &lt;/init-param&gt;
+&lt;/servlet&gt;
+&lt;servlet-mapping&gt;
+  &lt;servlet-name&gt;RexxHTTP&lt;/servlet-name&gt;
+  &lt;url-pattern&gt;*.rxl&lt;/url-pattern&gt;
+  &lt;url-pattern&gt;*.md&lt;/url-pattern&gt;
+&lt;/servlet-mapping&gt;
+</programlisting>
+</section>
+
+<section id="tomcat-differences"><title>What Is Different from Apache</title>
+
+<para>Rexxlets see no difference. The server around them shows a few:</para>
+
+<itemizedlist>
+<listitem><para>The processor's error pages reach the client, as under Apache
+(Tomcat's own CGI support would replace them). What the processor writes to its
+standard error goes to Tomcat's log instead of Apache's
+<filename>error.log</filename>, so <literal>env.REXXHTTP_LOGERRORS</literal> set
+to <literal>1</literal> copies the error reports there
+(<xref linkend="install-logerrors" xrefstyle="select:title"/>).</para></listitem>
+<listitem><para>A status line keeps its code but not its reason phrase: Tomcat
+sends none in HTTP/1.1 responses.</para></listitem>
+<listitem><para>There is no <filename>.htaccess</filename>: what a directory's
+<literal>SetEnv</literal> does under Apache, an
+<literal>env.<replaceable>NAME</replaceable></literal> parameter does for the
+whole application.</para></listitem>
+<listitem><para>A rexxlet that runs past the timeout is killed: the client gets
+what it had written, or a <literal>500</literal> if it had written
+nothing.</para></listitem>
+</itemizedlist>
+</section>
+</chapter>

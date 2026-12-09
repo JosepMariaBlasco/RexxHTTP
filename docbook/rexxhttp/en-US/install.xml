@@ -697,8 +697,9 @@ REQUEST_URI=/site/notes/readme.md
 QUERY_STRING=
 </programlisting>
 
-<para>The request object then answers exactly as it does under Apache for the
-same request. The test suite checks this: the matrix that runs its probe
+<para>The adapter for Tomcat that comes with RexxHTTP is one such adapter
+(<xref linkend="tomcat" xrefstyle="select:title"/>). The request object then
+answers exactly as it does under Apache for the same request. The test suite checks this: the matrix that runs its probe
 through every Apache topology runs it again through a test adapter, and
 expects the same values.</para>
 

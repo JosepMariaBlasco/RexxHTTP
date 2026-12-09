@@ -31,6 +31,7 @@
 	<xi:include href="Preface.xml" xmlns:xi="http://www.w3.org/2001/XInclude" />
 	<xi:include href="intro.xml" xmlns:xi="http://www.w3.org/2001/XInclude" />
 	<xi:include href="install.xml" xmlns:xi="http://www.w3.org/2001/XInclude" />
+	<xi:include href="tomcat.xml" xmlns:xi="http://www.w3.org/2001/XInclude" />
 	<xi:include href="reqresp.xml" xmlns:xi="http://www.w3.org/2001/XInclude" />
 	<xi:include href="clsref.xml" xmlns:xi="http://www.w3.org/2001/XInclude" />
 	<xi:include href="rationale.xml" xmlns:xi="http://www.w3.org/2001/XInclude" />
