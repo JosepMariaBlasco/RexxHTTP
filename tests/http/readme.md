@@ -118,6 +118,16 @@ rexxlet, as an `Action` target, and as a `DirectoryIndex` — so the tests
 can cover the *docroot-vs-alias*, *rexxlet-vs-DirectoryIndex*, and
 *one-hop-vs-two-hop* axes of the CGI variable contract in one place.
 
+The same twelve cells are also served **without Apache's `Action`**, through
+RexxHTTP's neutral invocation contract (`REXXHTTP_SCRIPT` and its companions,
+for servers such as Tomcat; see "The neutral invocation contract" in
+`src/HTTP.Request.cls`). `DeployMatrix` puts a test adapter,
+`fixtures/neutral-adapter`, next to the processor as
+`/var/www/html/RexxHTTP/neutral-adapter.rex`; for `?cell=ID` it sets the
+variables an adapter would set for that cell, and runs `RexxHTTP.rex`. The
+`test_neutral_contract_*` tests check the same contract literals as the
+`test_cgi_contract_*` ones, the other way in.
+
 The real production montage may differ in detail. When `setup.md` is
 rewritten to the real deployment, the conf resources in `RunHTTPTests.rex`
 should be aligned with it.
@@ -214,6 +224,7 @@ CGI-variable contract matrix:
 | File        | Purpose                                                   |
 |-------------|-----------------------------------------------------------|
 | `cgivars`   | Probe deployed across the twelve-cell topology (`DeployMatrix`) |
+| `neutral-adapter` | Not a rexxlet: the test adapter of the neutral contract, next to the processor |
 | `headwrap`  | Wrapper that always delivers a fixed file (`headwrap.data`) |
 
 

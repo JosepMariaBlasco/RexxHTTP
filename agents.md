@@ -100,6 +100,22 @@ a proof.
    set to 1 (yes, true, on), the error reports also go to stderr, that is,
    to the server's error log (`LogError`); unset, nothing changes.
 
+5. **Two ways in, decided in one place.** Under Apache the processor
+   learns what to run from the trace of the `Action`'s internal redirects
+   (`PATH_TRANSLATED`, `REDIRECT_HANDLER`, one `REDIRECT_` prefix per hop).
+   A server without `Action` (Tomcat...) uses the neutral invocation
+   contract instead: an adapter sets `REXXHTTP_SCRIPT` (its presence selects
+   it), `REXXHTTP_HANDLER` with `REXXHTTP_DOCUMENT`, `REXXHTTP_BASE`,
+   `REXXHTTP_URLBASE` and `REXX_PATH` (manual, "Without Apache's Action";
+   "The neutral invocation contract" in `HTTP.Request.cls`). Which way a
+   request came in is decided at the top of `HTTP.Request~init` (and by
+   `Neutral` in `RexxHTTP.rex`); everything after works from the same
+   facts. These variables are read as they are, never with the `REDIRECT_`
+   fallback, so that neither a client nor an Apache `SetEnv` can select the
+   contract. Both ways are tested on the same CGI-contract matrix
+   (`test_cgi_contract_*`, `test_neutral_contract_*`): a change to one is
+   green only if both give the contract's literals.
+
 The request/response contract
 -----------------------------
 

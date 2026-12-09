@@ -1,0 +1,98 @@
+#!/usr/bin/env rexx
+/******************************************************************************/
+/* neutral-adapter: a test adapter for the neutral invocation contract        */
+/*                                                                            */
+/* Not a rexxlet: a program of its own, deployed next to the processor as     */
+/* RexxHTTP/neutral-adapter.rex, so that it runs as RexxHTTP.rex runs (a CGI  */
+/* program under mod_cgid and mod_cgi, oorexx-cgi under mod_orx), reached     */
+/* directly, without Apache's Action.                                         */
+/*                                                                            */
+/* It does what an adapter for a server without Action (Tomcat...) does: it   */
+/* names the rexxlet, the handler and its document, and the zone, in          */
+/* RexxHTTP's own variables (see "The neutral invocation contract" in         */
+/* HTTP.Request.cls), gives REQUEST_URI and QUERY_STRING as the client sent   */
+/* them, and runs the processor, which reads them from the environment. The   */
+/* processor is called in this same process (an adapter starts it as a        */
+/* program of its own: to the processor it is the same, the environment and   */
+/* the standard streams), and the environment is put back afterwards: under   */
+/* mod_orx the process serves other requests after this one.                  */
+/*                                                                            */
+/* ?cell=ID picks one cell of the CGI-contract matrix: the values below are   */
+/* what an adapter would set for the request that the Apache cell serves      */
+/* (literals, as in the contract table; only the disk roots come from         */
+/* DOCUMENT_ROOT, for the drive the Windows montage uses). The probe must     */
+/* report the same values both ways in. The cells "bad/..." set an            */
+/* inconsistent contract, to check that it is reported; "rexxpath" checks     */
+/* that REXX_PATH is passed on as it is.                                      */
+/******************************************************************************/
+
+  Parse Value Env("QUERY_STRING") With "cell=" cell "&" .
+
+  -- The matrix's two zones (DeployMatrix): /var/www/html/mtx, and
+  -- /opt/rexxhttp-matrix on the same drive as the document root.
+  root  = Env("DOCUMENT_ROOT")
+  drive = root~left(Max(0, root~length - "/var/www/html"~length))
+  mtx   = root"/mtx"
+  ali   = drive"/opt/rexxhttp-matrix"
+
+  set = .Array~new
+  Select Case cell
+    --                         REQUEST_URI          REXXHTTP_SCRIPT       HANDLER           DOCUMENT              BASE URLBASE
+    When "doc/rexlet/1hop/plain"   Then Call Set "/mtx/probe.rxl",     mtx"/probe.rxl",     "",               "",                   mtx, "/mtx"
+    When "doc/rexlet/1hop/extra"   Then Call Set "/mtx/probe.rxl/x/y", mtx"/probe.rxl/x/y", "",               "",                   mtx, "/mtx"
+    When "doc/rexlet/2hop/plain"   Then Call Set "/mtx/target.mtx",    mtx"/probe.rxl",     "mtxhandler-doc", mtx"/target.mtx",     mtx, "/mtx"
+    When "doc/rexlet/2hop/extra"   Then Call Set "/mtx/target.mtx/x/y",mtx"/probe.rxl",     "mtxhandler-doc", mtx"/target.mtx/x/y", mtx, "/mtx"
+    When "doc/dirindex/1hop/plain" Then Call Set "/mtx/",              mtx"/index.rxl",     "",               "",                   mtx, "/mtx"
+    When "doc/dirindex/2hop/plain" Then Call Set "/mtx/sub/",          mtx"/probe.rxl",     "mtxhandler-doc", mtx"/sub/index.mtx",  mtx, "/mtx"
+    When "ali/rexlet/1hop/plain"   Then Call Set "/ali/probe.rxl",     ali"/probe.rxl",     "",               "",                   ali, "/ali"
+    When "ali/rexlet/1hop/extra"   Then Call Set "/ali/probe.rxl/x/y", ali"/probe.rxl/x/y", "",               "",                   ali, "/ali"
+    When "ali/rexlet/2hop/plain"   Then Call Set "/ali/target.mtx",    ali"/probe.rxl",     "mtxhandler-ali", ali"/target.mtx",     ali, "/ali"
+    When "ali/rexlet/2hop/extra"   Then Call Set "/ali/target.mtx/x/y",ali"/probe.rxl",     "mtxhandler-ali", ali"/target.mtx/x/y", ali, "/ali"
+    When "ali/dirindex/1hop/plain" Then Call Set "/ali/",              ali"/index.rxl",     "",               "",                   ali, "/ali"
+    When "ali/dirindex/2hop/plain" Then Call Set "/ali/sub/",          ali"/probe.rxl",     "mtxhandler-ali", ali"/sub/index.mtx",  ali, "/ali"
+    When "rexxpath" Then Do
+      Call Set "/mtx/probe.rxl", mtx"/probe.rxl", "", "", mtx, "/mtx"
+      set~append(.Array~of("REXX_PATH", "/neutral/rexx/path"))
+    End
+    When "bad/handler-alone"   Then Call Set "/mtx/target.mtx",  mtx"/probe.rxl",   "mtxhandler-doc", "",               mtx, "/mtx"
+    When "bad/document-alone"  Then Call Set "/mtx/target.mtx",  mtx"/probe.rxl",   "",               mtx"/target.mtx", mtx, "/mtx"
+    When "bad/script-nofile"   Then Call Set "/mtx/nothere.rxl", mtx"/nothere.rxl", "",               "",               mtx, "/mtx"
+    When "bad/document-nofile" Then Call Set "/mtx/sub/",        mtx"/probe.rxl",   "mtxhandler-doc", mtx"/sub/",       mtx, "/mtx"
+    Otherwise Do
+      Say "Status: 400 Bad Request"
+      Say "Content-Type: text/plain"
+      Say
+      Say "neutral-adapter: unknown cell" cell
+      Exit 0
+    End
+  End
+
+  -- Set the contract, run the processor, put the environment back.
+  saved = .Array~new
+  Do pair Over set
+    saved~append(.Array~of(pair[1], Value(pair[1], pair[2], "ENVIRONMENT")))
+  End
+  -- RexxHTTP.rex, next to this program (either separator, for Windows).
+  processor = .context~package~name
+  processor = processor~left(Max(processor~lastPos("/"), processor~lastPos("\"))) || "RexxHTTP.rex"
+  Do
+    Call (processor)
+  Finally
+    Do pair Over saved
+      Call Value pair[1], pair[2], "ENVIRONMENT"
+    End
+  End
+  Exit 0
+
+Set: -- (not a procedure: appends to "set")
+  Use Strict Arg uri, script, handler, document, base, urlbase
+  set~append(.Array~of("REQUEST_URI",       uri))
+  set~append(.Array~of("QUERY_STRING",      ""))
+  set~append(.Array~of("REXXHTTP_SCRIPT",   script))
+  set~append(.Array~of("REXXHTTP_HANDLER",  handler))
+  set~append(.Array~of("REXXHTTP_DOCUMENT", document))
+  set~append(.Array~of("REXXHTTP_BASE",     base))
+  set~append(.Array~of("REXXHTTP_URLBASE",  urlbase))
+  Return
+
+Env: Return Value(Arg(1),,"ENVIRONMENT")

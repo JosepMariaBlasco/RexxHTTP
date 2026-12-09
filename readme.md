@@ -21,7 +21,9 @@ What it is
 
 RexxHTTP is a rexxlet processor for [ooRexx](https://en.wikipedia.org/wiki/Object_REXX):
 it lets you write web rexxlets as ordinary ooRexx programs running under
-CGI on [Apache](https://httpd.apache.org/). A rexxlet receives a `request`
+CGI on [Apache](https://httpd.apache.org/), or on a server without Apache's
+`Action` (such as Tomcat) through an adapter and RexxHTTP's neutral
+invocation contract. A rexxlet receives a `request`
 and a `response` object and produces its body with ordinary `Say` or
 `CharOut`; the `request` and `response` objects are also placed in the
 environment as `.request` and `.response`.

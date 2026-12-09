@@ -23,6 +23,10 @@
 /* 20261121         THROW instead of RAISE for SYNTAX; a configuration        */
 /*                  error is USER RexxHTTP.ConfigError, not SYNTAX 98.900     */
 /* 20261130         system_version answers 20261130                           */
+/* 20261209         The neutral invocation contract (REXXHTTP_SCRIPT,         */
+/*                  REXXHTTP_HANDLER, REXXHTTP_DOCUMENT): RexxHTTP behind an  */
+/*                  adapter, without Apache's Action; system_version answers  */
+/*                  20261209                                                  */
 /*                                                                            */
 /******************************************************************************/
 
@@ -44,28 +48,60 @@
     request_method request_uri request_url uri arg_violation,
     action_request standard_request,
     action_document,
-    urlbase base
+    urlbase base,
+    neutral handler_name
 
-  -- A third redirect level = three chained Actions: unsupported topology.
-  If Env("REDIRECT_REDIRECT_REDIRECT_REXXHTTP_BASE") \== "" Then
-    Throw user RexxHTTP.ConfigError description -
-      ("rawResourcePath: unsupported Action chain (three redirect levels)")
+  -- Two ways in, decided here and nowhere else (see "The neutral invocation
+  -- contract", below this method):
+  --
+  --   Apache's Action (the usual way). What to run, and the zone, come from
+  --   the trace of Apache's internal redirects: PATH_TRANSLATED, and one
+  --   REDIRECT_ prefix per hop on the operator's SetEnv variables.
+  --
+  --   An adapter (Tomcat...): REXXHTTP_SCRIPT is set, and the adapter names
+  --   what to run and the zone itself, with variables of RexxHTTP's own.
+  --
+  -- Both end in the same four facts: path (the rexxlet on disk, perhaps with
+  -- an extra path after it), action_request with handler_name (the rexxlet
+  -- is the handler of a document), and the zone (base, urlbase). Everything
+  -- below works from those, the same way for both.
 
-  -- Two redirect levels? -- A rexxlet used as an Action
-  -- One redirect level?  -- A standard rexxlet
-  action_request   = Env("REDIRECT_REDIRECT_REXXHTTP_BASE") \== ""
-  standard_request = \ action_request
+  neutral = Env("REXXHTTP_SCRIPT") \== ""
 
-  Select
-    When standard_request Then Do
-      urlbase = Env("REDIRECT_REXXHTTP_URLBASE")
-      base    = Env("REDIRECT_REXXHTTP_BASE")
-    End
-    When action_request   Then Do
+  If neutral Then Do
+    path         = Env("REXXHTTP_SCRIPT")
+    handler_name = Env("REXXHTTP_HANDLER")
+    -- The handler and its document come together, or not at all.
+    If (handler_name == "") \== (Env("REXXHTTP_DOCUMENT") == "") Then
+      Throw user RexxHTTP.ConfigError description -
+        ("REXXHTTP_HANDLER and REXXHTTP_DOCUMENT go together: set both or neither")
+    action_request = handler_name \== ""
+    urlbase        = Env("REXXHTTP_URLBASE")
+    base           = Env("REXXHTTP_BASE")
+  End
+  Else Do
+    -- A third redirect level = three chained Actions: unsupported topology.
+    If Env("REDIRECT_REDIRECT_REDIRECT_REXXHTTP_BASE") \== "" Then
+      Throw user RexxHTTP.ConfigError description -
+        ("rawResourcePath: unsupported Action chain (three redirect levels)")
+
+    -- Two redirect levels? -- A rexxlet used as an Action
+    -- One redirect level?  -- A standard rexxlet
+    action_request = Env("REDIRECT_REDIRECT_REXXHTTP_BASE") \== ""
+    If action_request Then Do
       urlbase = Env("REDIRECT_REDIRECT_REXXHTTP_URLBASE")
       base    = Env("REDIRECT_REDIRECT_REXXHTTP_BASE")
     End
+    Else Do
+      urlbase = Env("REDIRECT_REXXHTTP_URLBASE")
+      base    = Env("REDIRECT_REXXHTTP_BASE")
+    End
+    -- When a rexxlet is used as a handler there are two levels of redirect:
+    -- the handler's name is at the second.
+    handler_name = Env("REDIRECT_REDIRECT_HANDLER")
+    path         = Env("PATH_TRANSLATED")
   End
+  standard_request = \ action_request
 
   -- Separator: "/" for unix, "\" for windows
   sep = .File~separator
@@ -89,7 +125,6 @@
   -- Variables PATH_INFO, PATH_TRANSLATED, POST_STRING, QUERY_STRING,
   -- SCRIPT_NAME have to be calculated manually
 
-  path                  = Env("PATH_TRANSLATED")
   query_string          = Env("QUERY_STRING")
   request_uri           = Env("REQUEST_URI")
 
@@ -120,6 +155,12 @@
       End
     End
   End
+
+  -- Through Apache this cannot happen (Apache has found the file). Through an
+  -- adapter it is the adapter's error, and it is said so.
+  If neutral, rexxletFilename == "" Then
+    Throw user RexxHTTP.ConfigError description -
+      ("REXXHTTP_SCRIPT names no file:" Env("REXXHTTP_SCRIPT"))
 
   -- SCRIPT_FILENAME is the disk path of the PROCESSOR: the rexxlet Apache
   -- resolved. RexxHTTP.rex reads it as the callee it Calls, and ~script_name
@@ -176,7 +217,13 @@
   -- and document axis coincide, so the raw path_info is already tail-only.
   action_document = ""
   If action_request Then Do
-    reqfile = self~rawResourcePath
+    -- The document: an adapter names it (REXXHTTP_DOCUMENT, with the extra
+    -- path after it, if any); under Apache it is rebuilt from the URL.
+    If neutral Then Do
+      reqfile = Env("REXXHTTP_DOCUMENT")
+      If sep == "\" Then reqfile = reqfile~translate("\", "/")
+    End
+    Else reqfile = self~rawResourcePath
     action_document = reqfile
     path_info       = ""
     If \SysIsFile(reqfile) Then Do
@@ -204,9 +251,15 @@
   -- basename onto the directory to name the index file actually served
   -- (.../sub/ + index.mtx). One hop leaves action_document empty and both keep
   -- their rexxlet value.
+  -- An adapter names the document's file itself (it resolves its own
+  -- DirectoryIndex, or welcome files), so there is nothing to graft: a name
+  -- that is not a file is the adapter's error.
   If action_document \== "" Then Do
     If SysIsFile(action_document) Then
       filename = action_document
+    Else If neutral Then
+      Throw user RexxHTTP.ConfigError description -
+        ("REXXHTTP_DOCUMENT names no file:" Env("REXXHTTP_DOCUMENT"))
     Else
       filename = action_document || path~substr(path~lastpos(sep) + 1)
     path_translated = filename
@@ -238,6 +291,46 @@
   post_string = ""
 
   Return
+
+--------------------------------------------------------------------------------
+-- The neutral invocation contract                                            --
+--------------------------------------------------------------------------------
+--
+-- RexxHTTP was written for Apache's Action: Apache tells it what to run only
+-- through the trace of its internal redirects (PATH_TRANSLATED, and one
+-- REDIRECT_ prefix per hop). A server without Action -- Tomcat, or any other
+-- -- runs RexxHTTP.rex through an ADAPTER, which tells it the same things in
+-- variables of RexxHTTP's own, and starts RexxHTTP.rex as a CGI program:
+--
+--   REXXHTTP_SCRIPT    required; its presence selects this contract. The
+--                      rexxlet to run, as a path on disk, optionally followed
+--                      by an extra path ("/srv/site/report.rxl/2026/12": the
+--                      rexxlet is report.rxl, ~path_info is "/2026/12").
+--   REXXHTTP_HANDLER   when the rexxlet is the handler of a document (what an
+--   REXXHTTP_DOCUMENT  Action does under Apache: a Markdown renderer for
+--                      *.md): the handler's name (~handler), and the document
+--                      on disk, optionally followed by an extra path. Both or
+--                      neither. The adapter resolves its own index files: the
+--                      document must name a file.
+--   REXXHTTP_BASE      the zone, as under Apache (see rawResourcePath): its
+--   REXXHTTP_URLBASE   root on disk and its URL prefix ("*": none).
+--   REXX_PATH          where ::Requires looks, as it is.
+--
+-- and the usual CGI variables: REQUEST_METHOD, REQUEST_URI (the client's,
+-- with its query string), QUERY_STRING, CONTENT_LENGTH, CONTENT_TYPE, every
+-- request header as HTTP_*, DOCUMENT_ROOT, SERVER_SIGNATURE. The other
+-- REXXHTTP_* settings (REXXHTTP_ARGPOLICY, REXXHTTP_LOGERRORS) are read by
+-- their own name first already.
+--
+-- These variables are read as they are, never with the REDIRECT_ fallback of
+-- ~unknown. No client can set them: request headers arrive as HTTP_*. Under
+-- Apache an operator's SetEnv REXXHTTP_SCRIPT arrives as
+-- REDIRECT_REXXHTTP_SCRIPT, so it cannot switch a request to this contract
+-- either. A value that names no file is a configuration error (a 500 page).
+--
+-- The request object then answers exactly as under Apache: the CGI-contract
+-- matrix of the test suite runs its probe both ways, and checks the same
+-- values.
 
 --------------------------------------------------------------------------------
 -- VALIDATE                                                                   --
@@ -642,12 +735,12 @@
 --   the method returns .Nil.                                                 --
 --------------------------------------------------------------------------------
 
--- When a rexxlet is being used as a handler, there are _two_ levels of
--- redirect. We are interested in the last one.
+-- Read once, in init: under Apache from the second level of redirect
+-- (REDIRECT_REDIRECT_HANDLER), through an adapter from REXXHTTP_HANDLER.
 ::Method handler
-  handler = Env("REDIRECT_REDIRECT_HANDLER")
-  If handler = "" Then Return .Nil
-  Return handler
+  Expose handler_name
+  If handler_name = "" Then Return .Nil
+  Return handler_name
 
 --------------------------------------------------------------------------------
 -- IS_ACTION                                                                  --
@@ -897,7 +990,7 @@
 
 ::Method system_version
   Use Strict Arg
-  Return "REXXHTTP/1.0 20261130"
+  Return "REXXHTTP/1.0 20261209"
 
 --------------------------------------------------------------------------------
 -- UNKNOWN                                                                    --

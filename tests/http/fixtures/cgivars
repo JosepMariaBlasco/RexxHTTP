@@ -24,3 +24,7 @@ Say "uri=["request~uri"]"
 Say "document_uri=["request~document_uri"]"
 -- Say "requested_file=["request~requested_file"]"
 Say "query_string=["request~query_string"]"
+Say "handler=["request~handler"]"
+-- The environment's REXX_PATH as the rexxlet sees it: under Apache the
+-- operator's SetEnv (none in the matrix), through an adapter what it passed.
+Say "rexx_path=["Value("REXX_PATH",,"ENVIRONMENT")"]"

@@ -28,6 +28,9 @@
 /* 20261130         The 404, 400 and 500 pages written here escape what they  */
 /*                  reflect from the request (HTML): the 400 page showed a    */
 /*                  decoded parameter name as it came                         */
+/* 20261209         A second way in, without Apache's Action: an adapter      */
+/*                  (Tomcat...) sets REXXHTTP_SCRIPT and its companions; see  */
+/*                  "The neutral invocation contract" in HTTP.Request.cls     */
 /*                                                                            */
 /******************************************************************************/
 
@@ -43,8 +46,14 @@
     -- If RexxHTTP.rex is called directly, simulate a 404 Not Found error
     If Direct() Then Call NotFound
 
-    REXX_PATH = Env("REDIRECT_REXX_PATH")
-    Call Value "REXX_PATH", REXX_PATH, "ENVIRONMENT"
+    -- Under Apache, REXX_PATH is the operator's SetEnv, which the Action's
+    -- redirect has renamed REDIRECT_REXX_PATH. An adapter (the neutral
+    -- contract: REXXHTTP_SCRIPT is set) passes REXX_PATH as it is, and it is
+    -- left alone.
+    If \Neutral() Then Do
+      REXX_PATH = Env("REDIRECT_REXX_PATH")
+      Call Value "REXX_PATH", REXX_PATH, "ENVIRONMENT"
+    End
 
     -- Create the request and response objects
    .local~request  = .HTTP.Request~new()
@@ -132,7 +141,21 @@
 -- valid rexxlet). We do not care about the handler's NAME, only whether ANY
 -- Action redirect brought us here, so an emptiness test is exactly right and
 -- is immune to the query string.
-Direct: Return Env("REDIRECT_HANDLER") == ""
+--
+-- A request that comes through an adapter (the neutral contract,
+-- REXXHTTP_SCRIPT set) is never direct: the adapter named the rexxlet. No
+-- client can set REXXHTTP_SCRIPT (its headers arrive as HTTP_*), and under
+-- Apache an operator's SetEnv of it arrives as REDIRECT_REXXHTTP_SCRIPT.
+Direct:
+  If Neutral() Then Return .false
+  Return Env("REDIRECT_HANDLER") == ""
+
+--------------------------------------------------------------------------------
+-- Neutral: has an adapter called us through the neutral invocation contract? --
+--   (REXXHTTP_SCRIPT, read as it is, without the REDIRECT_ fallback.)        --
+--------------------------------------------------------------------------------
+
+Neutral: Return Env("REXXHTTP_SCRIPT") \== ""
 
 --------------------------------------------------------------------------------
 -- Env: Return the value of an environment variable                           --

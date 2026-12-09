@@ -1851,6 +1851,24 @@ Else
       c["ali/dirindex/1hop/plain"] = ""
       c["ali/dirindex/2hop/plain"] = ""
     End
+    When "handler" Then Do
+      -- ~handler: the name of the Action's handler when the rexxlet serves
+      -- a document (two hops), .Nil otherwise (shown by Say as "The NIL
+      -- object"). Exact in all twelve.
+      none = .nil~string
+      c["doc/rexlet/1hop/plain"]   = none
+      c["doc/rexlet/1hop/extra"]   = none
+      c["doc/rexlet/2hop/plain"]   = "mtxhandler-doc"
+      c["doc/rexlet/2hop/extra"]   = "mtxhandler-doc"
+      c["doc/dirindex/1hop/plain"] = none
+      c["doc/dirindex/2hop/plain"] = "mtxhandler-doc"
+      c["ali/rexlet/1hop/plain"]   = none
+      c["ali/rexlet/1hop/extra"]   = none
+      c["ali/rexlet/2hop/plain"]   = "mtxhandler-ali"
+      c["ali/rexlet/2hop/extra"]   = "mtxhandler-ali"
+      c["ali/dirindex/1hop/plain"] = none
+      c["ali/dirindex/2hop/plain"] = "mtxhandler-ali"
+    End
     Otherwise
       self~fail("no contract row defined for variable" varName)
   End
@@ -1878,14 +1896,17 @@ Else
 /* failure names the exact (variable, cell).                                  */
 
 ::Method runContractRow
-  Use Strict Arg varName
+  Use Strict Arg varName, via = "apache"
 
   contract = self~contractFor(varName)
 
   Do cell Over self~matrixCells
     id  = cell[1]
     url = cell[2]
-    expected = contract[id]
+    -- The same cell through the test adapter of the neutral contract.
+    If via == "neutral" Then url = self~neutralURL(id)
+    id  = id "("via")"
+    expected = contract[cell[1]]
     actual   = self~probeVar(url, varName)
     If expected == .nil Then
       -- Licence cell: no contract, just confirm the probe was reachable.
@@ -1923,6 +1944,88 @@ Else
 
 ::Method test_cgi_contract_query_string
   self~runContractRow("query_string")
+
+::Method test_cgi_contract_handler
+  self~runContractRow("handler")
+
+/******************************************************************************/
+/* The neutral invocation contract: RexxHTTP behind an adapter.               */
+/*                                                                            */
+/* A server without Apache's Action (Tomcat...) runs RexxHTTP.rex through an  */
+/* adapter that names the rexxlet, the handler, the document and the zone in  */
+/* REXXHTTP_SCRIPT, REXXHTTP_HANDLER, REXXHTTP_DOCUMENT, REXXHTTP_BASE and    */
+/* REXXHTTP_URLBASE ("The neutral invocation contract", HTTP.Request.cls).    */
+/* The test adapter (fixture neutral-adapter, deployed next to the processor) */
+/* sets them for each cell of the matrix, and the probe must report the SAME  */
+/* contract literals as through Apache: the same table, the other way in.     */
+/******************************************************************************/
+
+::Method neutralURL
+  Use Strict Arg cell
+  Return self~class~baseURL"/RexxHTTP/neutral-adapter.rex?cell="cell
+
+::Method test_neutral_contract_request_url
+  self~runContractRow("request_url", "neutral")
+
+::Method test_neutral_contract_script_name
+  self~runContractRow("script_name", "neutral")
+
+::Method test_neutral_contract_request_uri
+  self~runContractRow("request_uri", "neutral")
+
+::Method test_neutral_contract_path_info
+  self~runContractRow("path_info", "neutral")
+
+::Method test_neutral_contract_path_translated
+  self~runContractRow("path_translated", "neutral")
+
+::Method test_neutral_contract_filename
+  self~runContractRow("filename", "neutral")
+
+::Method test_neutral_contract_script_filename
+  self~runContractRow("script_filename", "neutral")
+
+::Method test_neutral_contract_document_uri
+  self~runContractRow("document_uri", "neutral")
+
+::Method test_neutral_contract_uri
+  self~runContractRow("uri", "neutral")
+
+::Method test_neutral_contract_query_string
+  self~runContractRow("query_string", "neutral")
+
+::Method test_neutral_contract_handler
+  self~runContractRow("handler", "neutral")
+
+-- REXX_PATH: under Apache the processor sets it from REDIRECT_REXX_PATH (the
+-- operator's SetEnv); through an adapter it is left as the adapter passed it.
+::Method test_neutral_rexx_path
+  self~assertEquals("/neutral/rexx/path", -
+    self~probeVar(self~neutralURL("rexxpath"), "rexx_path"), -
+    "REXX_PATH passed on as the adapter set it")
+  self~assertEquals("", self~probeVar(self~class~baseURL"/mtx/probe.rxl", "rexx_path"), -
+    "under Apache, no SetEnv REXX_PATH: empty")
+
+-- An inconsistent contract is the adapter's error: a 500 page naming it.
+::Method test_neutral_bad_contract
+  bad = .Directory~new
+  bad["bad/handler-alone"]   = "REXXHTTP_HANDLER and REXXHTTP_DOCUMENT go together"
+  bad["bad/document-alone"]  = "REXXHTTP_HANDLER and REXXHTTP_DOCUMENT go together"
+  bad["bad/script-nofile"]   = "REXXHTTP_SCRIPT names no file"
+  bad["bad/document-nofile"] = "REXXHTTP_DOCUMENT names no file"
+  Do cell Over bad~allIndexes~sortWith(.CaselessComparator~new)
+    r = self~httpGet(self~neutralURL(cell))
+    self~assertEquals("500", r~entry("status"), cell": status")
+    self~assertContains(r~entry("body"), bad[cell], cell": the page names the fault")
+  End
+
+-- No client can switch a request to the neutral contract: a request header
+-- arrives as HTTP_*, never as REXXHTTP_SCRIPT. A direct hit on the processor
+-- that carries such a header is still the 404 of a direct hit.
+::Method test_neutral_not_from_a_header
+  r = self~exchange('-s --noproxy 127.0.0.1 -H "Rexxhttp-Script: /var/www/html/mtx/probe.rxl"', -
+    self~class~baseURL"/RexxHTTP/RexxHTTP.rex")
+  self~assertEquals("404", r~entry("status"), "a header cannot name the rexxlet")
 
 /******************************************************************************/
 /* rawResourcePath: percent-encoded Action document names.                    */

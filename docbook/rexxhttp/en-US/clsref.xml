@@ -1643,7 +1643,10 @@ rexxlet.</para>
 through an <literal>Action</literal> directive, it records the handler's name (the name given to the <literal>Action</literal>) and the request
 surfaces it here. A rexxlet asked for directly, with no Action in front of it, was
 routed by no handler, and <methodname>handler</methodname> answers
-<literal>.Nil</literal>.</para>
+<literal>.Nil</literal>. Behind an adapter, on a server without
+<literal>Action</literal>, the name is the adapter's
+<literal>REXXHTTP_HANDLER</literal> (see
+<xref linkend="install-neutral" xrefstyle="select:title"/>).</para>
 
 <para>This lets one file serve two roles and tell them apart: a rexxlet that is both
 reachable on its own and wired as a handler can branch on whether
@@ -1959,7 +1962,10 @@ without the <methodname>path_info</methodname>.</para>
 </mediaobject>
 
 <para>The processor identification string: for this release,
-<literal>REXXHTTP/1.0 20261130</literal>.</para>
+<literal>REXXHTTP/1.0 20261209</literal>. An adapter can read the date to know
+that this processor has the neutral invocation contract
+(<xref linkend="install-neutral" xrefstyle="select:title"/>), which arrived
+with it.</para>
 
 </section>
 

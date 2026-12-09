@@ -610,6 +610,109 @@ no variable at all, leaves the error log as it was. It is read as
 <literal>SetEnv</literal> works.</para>
 </section>
 
+<section id="install-neutral"><title>Without Apache's <literal>Action</literal>: the Neutral Invocation Contract</title>
+<indexterm><primary>neutral invocation contract</primary></indexterm>
+<indexterm><primary>adapter</primary></indexterm>
+<indexterm><primary>REXXHTTP_SCRIPT</primary></indexterm>
+<indexterm><primary>REXXHTTP_HANDLER</primary></indexterm>
+<indexterm><primary>REXXHTTP_DOCUMENT</primary></indexterm>
+<indexterm><primary>Tomcat</primary></indexterm>
+
+<para>Everything so far is Apache's way in: the <literal>Action</literal> sends
+the request to <filename>RexxHTTP.rex</filename>, and the processor learns what
+to run from the trace of Apache's internal redirects &mdash;
+<literal>PATH_TRANSLATED</literal>, and one <literal>REDIRECT_</literal> prefix
+for each hop on the variables of the <literal>SetEnv</literal> lines above. A
+server without <literal>Action</literal> (Tomcat, for one) cannot leave that
+trace. It runs <filename>RexxHTTP.rex</filename> through an
+<emphasis role="italic">adapter</emphasis>, a small piece of that server which
+starts the processor as a CGI program and tells it the same things in
+variables of RexxHTTP's own:</para>
+
+<variablelist>
+<varlistentry>
+<term><literal>REXXHTTP_SCRIPT</literal></term>
+<listitem><para>The rexxlet to run, as a path on disk, optionally followed by
+an extra path: <filename>/srv/site/report.rxl/2026/12</filename> runs
+<filename>report.rxl</filename>, and its
+<methodname>path_info</methodname> is <literal>/2026/12</literal>. Required:
+its presence is what selects this contract.</para></listitem>
+</varlistentry>
+<varlistentry>
+<term><literal>REXXHTTP_HANDLER</literal>, <literal>REXXHTTP_DOCUMENT</literal></term>
+<listitem><para>When the rexxlet is the handler of a document (what an
+<literal>Action</literal> does under Apache: a Markdown renderer for every
+<filename>.md</filename> file), the handler's name, which
+<methodname>handler</methodname> answers, and the document on disk, optionally
+followed by an extra path. Both or neither. The adapter resolves its own index
+files: the document names a file, never a directory.</para></listitem>
+</varlistentry>
+<varlistentry>
+<term><literal>REXXHTTP_BASE</literal>, <literal>REXXHTTP_URLBASE</literal></term>
+<listitem><para>The zone, as in
+<xref linkend="install-geometry" xrefstyle="select:title"/>, without any
+prefix.</para></listitem>
+</varlistentry>
+<varlistentry>
+<term><literal>REXX_PATH</literal></term>
+<listitem><para>Where <literal>::Requires</literal> looks, passed on as it
+is.</para></listitem>
+</varlistentry>
+</variablelist>
+
+<para>Besides these, the adapter sets the usual CGI variables:
+<literal>REQUEST_METHOD</literal>, <literal>REQUEST_URI</literal> (the URL the
+client sent, with its query string), <literal>QUERY_STRING</literal>,
+<literal>CONTENT_LENGTH</literal>, <literal>CONTENT_TYPE</literal>, every
+request header as an <literal>HTTP_</literal> variable,
+<literal>DOCUMENT_ROOT</literal> and <literal>SERVER_SIGNATURE</literal>; it
+gives the processor the request's body on its standard input, and sends the
+headers and the body that the processor writes to the client.
+<literal>REXXHTTP_ARGPOLICY</literal> and
+<literal>REXXHTTP_LOGERRORS</literal> are read by their own name, so an adapter
+sets them as they are too.</para>
+
+<para>For a rexxlet <filename>report.rxl</filename> asked for as
+<literal>/site/report.rxl/2026/12?year=2026</literal>, in a zone at
+<filename>/srv/site</filename> served under <literal>/site</literal>, an adapter
+sets:</para>
+
+<programlisting>REXXHTTP_SCRIPT=/srv/site/report.rxl/2026/12
+REXXHTTP_BASE=/srv/site
+REXXHTTP_URLBASE=/site
+REQUEST_URI=/site/report.rxl/2026/12?year=2026
+QUERY_STRING=year=2026
+</programlisting>
+
+<para>and for <literal>/site/notes/readme.md</literal>, served by a Markdown
+renderer <filename>bin/markdown.rxl</filename> under the handler name
+<literal>markdown</literal>:</para>
+
+<programlisting>REXXHTTP_SCRIPT=/srv/site/bin/markdown.rxl
+REXXHTTP_HANDLER=markdown
+REXXHTTP_DOCUMENT=/srv/site/notes/readme.md
+REXXHTTP_BASE=/srv/site
+REXXHTTP_URLBASE=/site
+REQUEST_URI=/site/notes/readme.md
+QUERY_STRING=
+</programlisting>
+
+<para>The request object then answers exactly as it does under Apache for the
+same request. The test suite checks this: the matrix that runs its probe
+through every Apache topology runs it again through a test adapter, and
+expects the same values.</para>
+
+<para>No client can set these variables: the headers of a request reach the
+processor as <literal>HTTP_</literal> variables, never under these names. They
+are read as they are, without the <literal>REDIRECT_</literal> prefix that
+other names fall back to, so under Apache a <literal>SetEnv
+REXXHTTP_SCRIPT</literal> (which the <literal>Action</literal> renames
+<literal>REDIRECT_REXXHTTP_SCRIPT</literal>) cannot switch a request to this
+contract either. A contract that names no file, or a handler without its
+document, is the adapter's error, and the processor answers it with a
+<literal>500</literal> page that says which.</para>
+</section>
+
 <section id="install-smoke-test"><title>Smoke Test</title>
 <indexterm><primary>smoke test</primary></indexterm>
 

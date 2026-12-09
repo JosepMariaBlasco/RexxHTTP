@@ -390,6 +390,7 @@
   Address System "sudo a2disconf rexxhttp-matrix > /dev/null 2>&1"
   Address System "sudo rm -f /etc/apache2/conf-available/rexxhttp-matrix.conf"
   Address System "sudo rm -rf /var/www/html/mtx /opt/rexxhttp-matrix"
+  Address System "sudo rm -f /var/www/html/RexxHTTP/neutral-adapter.rex"
 
   Return testRC
 
@@ -451,6 +452,13 @@ DeployMatrix:
     -- meaningful in the docroot zone's Action path, but harmless in both.
     Address System 'printf "spaced doc\n" | sudo tee "'zone'/spaced doc.mtx" > /dev/null'
   End
+
+  -- The test adapter for the neutral invocation contract, next to the
+  -- processor (a program of its own there, not a rexxlet): it serves the same
+  -- cells without Apache's Action. See tests/http/fixtures/neutral-adapter.
+  -- 755 and its #! line: under mod_cgid it is exec'd, as RexxHTTP.rex is.
+  Address System "sudo install -m 755" '"'fixturesDir || sep || "neutral-adapter"'"' ,
+    "/var/www/html/RexxHTTP/neutral-adapter.rex"
 
   -- Write the zone config from the MatrixConf resource and enable it.
   tmpConf = MakeTempFile("rexxhttp-matrix.conf")
