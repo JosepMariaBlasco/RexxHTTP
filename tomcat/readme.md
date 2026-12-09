@@ -57,7 +57,16 @@ Copy either into Tomcat's `webapps` folder, and the site is served at
 `/<name>/`.
 
 `out/` is made next to `build.rex`, emptied first, and is not part of the
-package.
+package. Paths with blanks go in double quotes.
+
+A Rexx program that builds a site with it can call it as a routine, with
+its arguments apart, instead of going through the shell (where Windows
+passes the quotes on to the program it starts):
+
+```rexx
+Call "path/to/tomcat/build.rex" catalina_home, site, "mysite"
+If result \== 0 Then Say "the build failed"
+```
 
 Using it in a web application of your own
 -----------------------------------------

@@ -28,6 +28,11 @@
 /*      out/<name>.war (name: default "rexxhttp"). Copy either into Tomcat's  */
 /*      webapps folder.                                                       */
 /*                                                                            */
+/* Paths with blanks go in double quotes. It can also be called as a routine */
+/* with its arguments apart: Call "build.rex" catalina_home, site, name (a    */
+/* program that builds a site with it need not go through the shell, where   */
+/* Windows passes the quotes on); it returns 0 when all went well.            */
+/*                                                                            */
 /* Needs a JDK 17 or later (javac and jar on the PATH) and Tomcat 10.1 or 11  */
 /* (its lib/servlet-api.jar). Files and folders whose names start with "."    */
 /* are not copied from the site. out/ is made next to this program, and       */
@@ -35,7 +40,19 @@
 /*                                                                            */
 /******************************************************************************/
 
-  Parse Arg catalina site name
+  -- Called as a routine, the arguments come apart. From the command line
+  -- they come as one string, and on Windows a program started by another
+  -- gets them with their double quotes: they are taken off here.
+  If Arg() > 1 Then Do
+    catalina = Arg(1); site = Arg(2); name = Arg(3)
+  End
+  Else Do
+    args = SplitArgs(Arg(1))
+    catalina = args[1]; site = args[2]; name = args[3]
+    If catalina == .nil Then catalina = ""
+    If site     == .nil Then site     = ""
+    If name     == .nil Then name     = ""
+  End
   If catalina = "" Then Do
     Say "build.rex: builds RexxHTTP's adapter for Tomcat (and a web application)"
     Say "usage: rexx build.rex <catalina_home> [<site folder> [<name>]]"
@@ -79,6 +96,18 @@
   Call Run 'jar cf "'out || s || name'.war" -C "'app'" .'
   Say "built:" app "and" out || s || name".war (copy one of them into Tomcat's webapps folder)"
   Exit 0
+
+SplitArgs: Procedure  -- the words of a command line; "a b" is one word
+  Parse Arg line
+  words = .Array~new
+  Do Forever
+    line = line~strip("L")
+    If line == "" Then Leave
+    If line~left(1) == '"' Then Parse Var line '"' word '"' line
+    Else                        Parse Var line word line
+    words~append(word)
+  End
+  Return words
 
 Run:              -- runs a command, stops if it fails
   Address System Arg(1)
