@@ -36,7 +36,7 @@ Building
 
 Needs a JDK 17 or later (`javac` and `jar` on the `PATH`), Tomcat 10.1 or 11
 (Jakarta EE; `build.rex` compiles against its `lib/servlet-api.jar`), and
-ooRexx 5.3.0 r13807 or later.
+ooRexx 5.3.0 r13934 or later.
 
 ```
 rexx build.rex <catalina_home>

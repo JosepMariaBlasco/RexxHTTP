@@ -189,7 +189,7 @@ same key.
 Environment
 -----------
 
-- **Minimum ooRexx version: 5.3.0 r13807.** Earlier versions are not supported.
+- **Minimum ooRexx version: 5.3.0 r13934.** Earlier versions are not supported.
 - **Apache 2** with the `cgid` and `actions` modules.
 
 Line endings
