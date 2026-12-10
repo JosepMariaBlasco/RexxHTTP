@@ -54,8 +54,7 @@ All in [`src/`](src/):
 And in [`tomcat/`](tomcat/), the adapter that runs RexxHTTP under Tomcat
 through the neutral invocation contract (invariant 5): a servlet and a
 filter in Java, a minimal `web.xml`, and `build.rex`, which builds the jar
-and, given a site, a web application. Experimental (tested on Linux only),
-and it knows no site: a site that wants a WAR (Education's) builds it with
+and, given a site, a web application. It knows no site: a site that wants a WAR (Education's) builds it with
 `build.rex`. Its tests are the neutral contract's, in the suite; the
 adapter itself is tested where a site is built with it.
 

@@ -39,9 +39,8 @@ neutral invocation contract
 under Tomcat unchanged, and the request object answers as it does under
 Apache.</para>
 
-<para>The adapter is <emphasis role="bold">experimental</emphasis>: it has been
-tested on Linux, with Tomcat 10.1 and 11; Windows and macOS are not tested
-yet.</para>
+<para>The adapter has been tested with Tomcat 10.1 and 11 on Linux, and with
+Tomcat 11 on Windows and macOS.</para>
 
 <section id="tomcat-why"><title>Why an Adapter</title>
 <indexterm><primary>CGI</primary><secondary>under Tomcat</secondary></indexterm>

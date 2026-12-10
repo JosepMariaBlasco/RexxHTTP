@@ -1,8 +1,8 @@
 RexxHTTP under Tomcat
 =====================
 
-**Experimental.** Tested on Linux only (Tomcat 10.1 and 11, ooRexx 5.3.0
-trunk); Windows and macOS are not tested yet.
+Tested with Tomcat 10.1 and 11 on Linux, and with Tomcat 11 on Windows and
+macOS (ooRexx 5.3.0 trunk).
 
 Apache runs a rexxlet through its `Action` directive, and RexxHTTP reads what
 to run from the trace of Apache's internal redirects. Tomcat has no `Action`.
