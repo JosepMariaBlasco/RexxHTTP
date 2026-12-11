@@ -1,0 +1,10 @@
+/* echo.rxl -- answers with what the request carries (tests/instance)        */
+Use Arg request, response
+response~content_type = "text/plain"
+Say "method="request~request_method
+Say "query="request~query_string
+Say "a="request~arg("a")
+Say "post="request~post_string
+Say "custom="request~x_tag
+Call SysSleep request~x_sleep   -- lets concurrent instances overlap
+Say "after="request~x_tag

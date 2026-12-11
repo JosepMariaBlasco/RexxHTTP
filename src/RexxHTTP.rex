@@ -31,6 +31,9 @@
 /* 20261209         A second way in, without Apache's Action: an adapter      */
 /*                  (Tomcat...) sets REXXHTTP_SCRIPT and its companions; see  */
 /*                  "The neutral invocation contract" in HTTP.Request.cls     */
+/* 20261211         Env reads .local~rexxhttp.env when an adapter puts it     */
+/*                  there: RexxHTTP in an interpreter instance of its own,    */
+/*                  several in one process (BSF4ooRexx)                       */
 /*                                                                            */
 /******************************************************************************/
 
@@ -159,9 +162,19 @@ Neutral: Return Env("REXXHTTP_SCRIPT") \== ""
 
 --------------------------------------------------------------------------------
 -- Env: Return the value of an environment variable                           --
+--   An adapter that runs RexxHTTP in an interpreter instance of its own,     --
+--   several in one process (BSF4ooRexx in a servlet container), puts the     --
+--   request's variables in .local~rexxhttp.env, a table of name -> value:    --
+--   the process environment is shared by every instance. When the table is   --
+--   there, it is the only source; a name it lacks is "", as unset is in      --
+--   the environment. Mirrors the Env routine of HTTP.Request.cls.            --
 --------------------------------------------------------------------------------
 
-Env: Return Value(Arg(1),,"ENVIRONMENT")
+Env: Procedure
+  If \.local~hasEntry("REXXHTTP.ENV") Then Return Value(Arg(1),,"ENVIRONMENT")
+  value = .local["REXXHTTP.ENV"][Arg(1)]
+  If value == .nil Then Return ""
+  Return value
 
 --------------------------------------------------------------------------------
 -- Html: Escape a text for the HTML pages that this program writes by hand    --

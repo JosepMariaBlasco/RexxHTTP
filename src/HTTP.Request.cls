@@ -27,6 +27,9 @@
 /*                  REXXHTTP_HANDLER, REXXHTTP_DOCUMENT): RexxHTTP behind an  */
 /*                  adapter, without Apache's Action; system_version answers  */
 /*                  20261209                                                  */
+/* 20261211         Requests from an interpreter instance of an adapter's     */
+/*                  (.local~rexxhttp.env and .local~rexxhttp.input),          */
+/*                  several in one process; system_version answers 20261211   */
 /*                                                                            */
 /******************************************************************************/
 
@@ -394,7 +397,7 @@
   -- NOT symmetric with the body read: only POST parses the body as arguments.
   If self~carriesBody Then Do
     If self~content_length \== "" Then
-      post_string = CharIn(,,self~content_length)
+      post_string = self~readBody(self~content_length)
     Else If self~transfer_encoding~caselessEquals("chunked") Then
       post_string = self~readBodyToEOF
     Else
@@ -488,12 +491,26 @@
   bufsize = 8192
   mb = .MutableBuffer~new
   Do Forever
-    blk = CharIn(,,bufsize)
+    blk = self~readBody(bufsize)
     If blk == "" Then Leave
     mb~append(blk)
     If blk~length < bufsize Then Leave    -- short read = EOF (see above)
   End
   Return mb~string
+
+--------------------------------------------------------------------------------
+-- READBODY (private): up to count characters of the body, fewer only at its  --
+--   end. From stdin, as CGI hands it; or, when an adapter runs RexxHTTP in   --
+--   an interpreter instance of its own (stdin belongs to the process), from  --
+--   .local~rexxhttp.input: a Stream, or any object whose charIn(,count)      --
+--   answers the same way.                                                    --
+--------------------------------------------------------------------------------
+
+::Method readBody private
+  Use Strict Arg count
+  If .local~hasEntry("REXXHTTP.INPUT") Then
+    Return .local["REXXHTTP.INPUT"]~charIn(,count)
+  Return CharIn(,,count)
 
 --------------------------------------------------------------------------------
 -- CARRIESBODY (private): whether this method can carry a request body that   --
@@ -990,7 +1007,7 @@
 
 ::Method system_version
   Use Strict Arg
-  Return "REXXHTTP/1.0 20261209"
+  Return "REXXHTTP/1.0 20261211"
 
 --------------------------------------------------------------------------------
 -- UNKNOWN                                                                    --
@@ -1183,8 +1200,15 @@
 
 --------------------------------------------------------------------------------
 -- Env: Return the value of an environment variable                           --
+--   When an adapter runs RexxHTTP in an interpreter instance of its own,     --
+--   several in one process, the request's variables are in the table         --
+--   .local~rexxhttp.env (name -> value), the only source then; a name it     --
+--   lacks is "", as unset is. Env in RexxHTTP.rex mirrors this.              --
 --------------------------------------------------------------------------------
 
 ::Routine Env
-  Return Value(Arg(1),,"ENVIRONMENT")
+  If \.local~hasEntry("REXXHTTP.ENV") Then Return Value(Arg(1),,"ENVIRONMENT")
+  value = .local["REXXHTTP.ENV"][Arg(1)]
+  If value == .nil Then Return ""
+  Return value
 

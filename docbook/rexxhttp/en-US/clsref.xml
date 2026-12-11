@@ -1962,10 +1962,12 @@ without the <methodname>path_info</methodname>.</para>
 </mediaobject>
 
 <para>The processor identification string: for this release,
-<literal>REXXHTTP/1.0 20261209</literal>. An adapter can read the date to know
-that this processor has the neutral invocation contract
-(<xref linkend="install-neutral" xrefstyle="select:title"/>), which arrived
-with it.</para>
+<literal>REXXHTTP/1.0 20261211</literal>. An adapter can read the date to know
+what this processor has: the neutral invocation contract
+(<xref linkend="install-neutral" xrefstyle="select:title"/>) since
+<literal>20261209</literal>, and the request in an interpreter instance of the
+adapter's own (<xref linkend="install-instance" xrefstyle="select:title"/>)
+since <literal>20261211</literal>.</para>
 
 </section>
 

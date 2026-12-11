@@ -122,6 +122,17 @@ a proof.
    contract. Both ways are tested on the same CGI-contract matrix
    (`test_cgi_contract_*`, `test_neutral_contract_*`): a change to one is
    green only if both give the contract's literals.
+   An adapter that runs the processor in an interpreter instance of its
+   own, several in one process (BSF4ooRexx in a servlet container), hands
+   it the neutral contract's variables in `.local~rexxhttp.env` (a table:
+   the only source then, the process environment is not read) and the
+   body in `.local~rexxhttp.input` (anything whose `charIn(,count)` answers
+   as a stream's does). Both are read in one place each: the `Env`
+   routines (`RexxHTTP.rex`, `HTTP.Request.cls`, which mirror each other)
+   and `HTTP.Request~readBody`. Nothing else may read the process
+   environment or stdin. Tested by `tests/instance/run.sh`: many instances
+   in threads of one process at once, each seeing only its own request
+   (manual, "In an Interpreter Instance of the Adapter's Own").
 
 The request/response contract
 -----------------------------
