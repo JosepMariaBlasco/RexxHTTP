@@ -233,4 +233,36 @@ arises: they write their body, return, and let the processor's final flush
 commit and send the whole response at once.</para>
 
 </section>
+<section id="rr-keeping"><title>Where a Rexxlet Keeps Things</title>
+<indexterm><primary>.local</primary></indexterm>
+<indexterm><primary>.environment</primary></indexterm>
+
+<para>What belongs to one request belongs in the rexxlet's own variables, or in
+<literal>.request</literal> and <literal>.response</literal>, which the
+processor creates anew for each request. The two directories that ooRexx
+offers beyond them last longer, and how much longer depends on how the
+server runs the processor:</para>
+
+<itemizedlist>
+<listitem><para><literal>.local</literal> belongs to an interpreter instance.
+Under Apache's CGI, and under Tomcat's default, an instance serves one request
+and ends. Under Tomcat with <literal>run</literal> set to
+<literal>instance</literal>, an instance serves the requests of one thread, one
+after another, so what a rexxlet leaves in <literal>.local</literal> is still
+there for a later request: good for a cache, never for a request's
+data.</para></listitem>
+<listitem><para><literal>.environment</literal> belongs to the process, and is
+shared by every instance in it. Under CGI that is one request; under mod_orx,
+the requests of one host process, one after another; under Tomcat with
+<literal>run</literal> set to <literal>instance</literal>, every request being
+served at the same time. A rexxlet that keeps something there shares it with
+all of them, while they run.</para></listitem>
+</itemizedlist>
+
+<para>So the rule that works everywhere is the first one: a request's data in
+the rexxlet's variables, in <literal>.request</literal> or in
+<literal>.response</literal>; in <literal>.local</literal> only what may be seen
+by a later request, and in <literal>.environment</literal> only what may be
+seen by every request.</para>
+</section>
 </chapter>

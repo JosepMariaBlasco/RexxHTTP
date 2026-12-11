@@ -168,6 +168,13 @@ as Apache's <literal>Timeout</literal> does. By default 300;
 <literal>0</literal>, no limit.</para></listitem>
 </varlistentry>
 <varlistentry>
+<term><literal>run</literal></term>
+<listitem><para><literal>process</literal>, the default: a
+<command>rexx</command> process for each request. <literal>instance</literal>:
+the processor runs inside Tomcat, through BSF4ooRexx
+(<xref linkend="tomcat-instance" xrefstyle="select:title"/>).</para></listitem>
+</varlistentry>
+<varlistentry>
 <term><literal>env.<replaceable>NAME</replaceable></literal></term>
 <listitem><para>Another environment variable for the processor. Tomcat has no
 <literal>SetEnv</literal>: <literal>env.REXXHTTP_LOGERRORS</literal> or
@@ -225,6 +232,58 @@ whole application.</para></listitem>
 <listitem><para>A rexxlet that runs past the timeout is killed: the client gets
 what it had written, or a <literal>500</literal> if it had written
 nothing.</para></listitem>
+</itemizedlist>
+</section>
+
+<section id="tomcat-instance"><title>Inside Tomcat, with BSF4ooRexx</title>
+<indexterm><primary>BSF4ooRexx</primary></indexterm>
+<indexterm><primary>init parameters</primary><secondary>run</secondary></indexterm>
+
+<para>Starting a <command>rexx</command> process for every request costs as
+much as a CGI program does under Apache. With <literal>run</literal> set to
+<literal>instance</literal>, the servlet runs the processor inside Tomcat
+instead, through BSF4ooRexx, which lets Java use ooRexx: each of Tomcat's
+threads gets an ooRexx interpreter instance of its own, kept from one request
+to the next, and the request reaches the processor in that instance's
+<literal>.local</literal>
+(<xref linkend="install-instance" xrefstyle="select:title"/>). Rexxlets are the
+same, and so is what the client receives, byte for byte.</para>
+
+<para>It needs BSF4ooRexx installed (its installer for the platform), and its
+jar, <filename>bsf4ooRexx-v850-<replaceable>date</replaceable>-bin.jar</filename>,
+in Tomcat's <filename>lib</filename> folder. Without it the servlet does not
+start, and Tomcat's log says why.</para>
+
+<programlisting>&lt;init-param&gt;
+  &lt;param-name&gt;run&lt;/param-name&gt;
+  &lt;param-value&gt;instance&lt;/param-value&gt;
+&lt;/init-param&gt;
+</programlisting>
+
+<para>Measured on one machine (two cores, Tomcat 10.1, a rexxlet that writes
+one line, four clients at a time), it served about twice as many requests per
+second as <literal>run</literal> set to <literal>process</literal>: some 250
+against 130. Forty requests at once, each waiting a second inside its rexxlet,
+were all served in about a second and a half, every one with its own arguments
+and headers.</para>
+
+<para>What changes:</para>
+
+<itemizedlist>
+<listitem><para>The instances run at the same time, but not in parallel: ooRexx
+runs the Rexx code of a process one instance at a time.</para></listitem>
+<listitem><para>There is no <literal>timeout</literal>: a thread cannot be
+killed the way a process can, so a rexxlet that never ends keeps its thread.
+<literal>rexx</literal> does not apply either.</para></listitem>
+<listitem><para><literal>REXX_PATH</literal> is set in Tomcat's own
+environment, where <literal>::Requires</literal> reads it, so it is shared by
+every application in that Tomcat that runs this way.</para></listitem>
+<listitem><para>Everything a rexxlet keeps in <literal>.environment</literal> is
+shared by every request being served at the same time, and what it keeps in
+<literal>.local</literal> is still there for the next request of that thread
+(<xref linkend="rr-keeping" xrefstyle="select:title"/>). The same goes for the
+current directory and the environment of the process, which belong to Tomcat
+as a whole.</para></listitem>
 </itemizedlist>
 </section>
 </chapter>

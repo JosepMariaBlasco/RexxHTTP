@@ -25,10 +25,19 @@
  *              plus AddHandler name .EXT), e.g. handler.md = markdown
  *              /bin/markdown.rxl; map *.EXT to this servlet too
  *   env.NAME   any further environment variable NAME for the processor
+ *   run        "process" (the default): a "rexx RexxHTTP.rex" process for
+ *              each request, as above. "instance": RexxHTTP runs inside
+ *              Tomcat, through BSF4ooRexx (its jar in Tomcat's lib), in an
+ *              ooRexx interpreter instance for each of Tomcat's threads; the
+ *              request goes to it in the instance's .local (rexxhttp.env,
+ *              rexxhttp.input; the manual, "In an Interpreter Instance of the
+ *              Adapter's Own"). rexx and timeout do not apply; REXX_PATH is
+ *              set in Tomcat's own environment, where ::Requires reads it
  *
  * Rony G. Flatscher, Claude, 2026-12-07. Apache License 2.0, as RexxHTTP.
  * 2026-12-09: RexxHTTP's neutral contract instead of Apache's REDIRECT_*
  * variables; the timeout.
+ * 2026-12-11: run=instance, after Rony's idea (RexxHTTP since 11 Dec 2026).
  */
 package org.rexxla.rexxhttp;
 
@@ -39,6 +48,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
@@ -46,6 +56,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.Enumeration;
 import java.util.List;
 import java.util.Locale;
@@ -54,6 +65,13 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
+
+import javax.script.Compilable;
+import javax.script.CompiledScript;
+import javax.script.ScriptEngine;
+import javax.script.ScriptEngineManager;
+import javax.script.ScriptException;
+import javax.script.SimpleBindings;
 
 public class RexxHTTPServlet extends HttpServlet {
 
@@ -75,10 +93,93 @@ public class RexxHTTPServlet extends HttpServlet {
     /** extension -> {handler name, handler rexxlet's path in the web application} */
     private final java.util.Map<String, String[]> handlers = new java.util.HashMap<>();
 
+    /** run=instance: RexxHTTP in an interpreter instance of each thread's own. */
+    private boolean inInstance;
+    private ScriptEngineManager engines;
+    /** One BSF4ooRexx engine, so one interpreter instance, for each of Tomcat's threads. */
+    private final ThreadLocal<CompiledScript> glue = new ThreadLocal<>();
+    /** Where each thread's instance has RexxHTTP write the response (a Stream). */
+    private final ThreadLocal<File> outFile = ThreadLocal.withInitial(() -> {
+        try {
+            File f = File.createTempFile("rexxhttp-", ".out");
+            f.deleteOnExit();
+            return f;
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    });
+
+    /**
+     * What runs in the instance for each request: it fills .local~rexxhttp.env
+     * and .local~rexxhttp.input from the bindings, sends .output to a file of
+     * the thread's own, calls RexxHTTP.rex and returns what it wrote. Everything crosses between
+     * Java and Rexx in base64, so that every byte arrives as it was.
+     */
+    private static final String GLUE = """
+        sc = Arg(Arg())~scriptContext
+        env = .Directory~new
+        data = sc~getAttribute("rexxhttp.env")~decodeBase64
+        Do While data \\== ""
+          Parse Var data pair "00"x data
+          Parse Var pair name "=" value
+          env[name] = value
+        End
+        .local~rexxhttp.env = env
+        body = sc~getAttribute("rexxhttp.input")
+        If body == .nil Then .local~remove("REXXHTTP.INPUT")
+        Else .local~rexxhttp.input = .RexxHTTP.Body~new(body~decodeBase64)
+        rexxPath = sc~getAttribute("rexxhttp.rexxpath")
+        If rexxPath \\== .nil, Value("REXX_PATH",, "ENVIRONMENT") \\== rexxPath Then
+          Call Value "REXX_PATH", rexxPath, "ENVIRONMENT"
+        -- RexxHTTP writes to a Stream (HTTP.OutputStream wants one): a file
+        -- of this thread's own, rewritten for every request
+        outFile = sc~getAttribute("rexxhttp.outfile")
+        out = .Stream~new(outFile)
+        out~open("write replace")
+        .output~destination(out)
+        Do
+          Call (sc~getAttribute("rexxhttp.processor"))
+        Finally
+          .output~destination
+          out~close
+          .local~remove("REXXHTTP.ENV")
+          .local~remove("REXXHTTP.INPUT")
+        End
+        written = CharIn(outFile, 1, Chars(outFile))
+        Call Stream outFile, "C", "Close"
+        Return written~encodeBase64
+
+        ::Class RexxHTTP.Body
+        ::Method init
+          Expose data pos
+          Use Strict Arg data
+          pos = 1
+        ::Method charIn
+          Expose data pos
+          Use Arg , count
+          If count == "" Then count = 1
+          count = Min(count, data~length - pos + 1)
+          If count <= 0 Then Return ""
+          chunk = data~substr(pos, count)
+          pos += count
+          Return chunk
+        """;
+
     @Override
     public void init(ServletConfig config) throws ServletException {
         super.init(config);
         rexx = param("rexx", "rexx");
+        String run = param("run", "process");
+        if (!run.equals("process") && !run.equals("instance")) {
+            throw new ServletException("RexxHTTPServlet: run is \"process\" or \"instance\", not \"" + run + "\"");
+        }
+        inInstance = run.equals("instance");
+        if (inInstance) {
+            engines = new ScriptEngineManager();
+            if (engines.getEngineByName("rexx") == null) {
+                throw new ServletException("RexxHTTPServlet: run=instance needs BSF4ooRexx (its jar in Tomcat's lib): no \"rexx\" script engine");
+            }
+        }
         try {
             timeout = Long.parseLong(param("timeout", "300"));
         } catch (NumberFormatException e) {
@@ -164,6 +265,11 @@ public class RexxHTTPServlet extends HttpServlet {
             return;
         }
 
+        if (inInstance) {
+            serviceInInstance(req, resp, docPath, tail, docFile, handler);
+            return;
+        }
+
         ProcessBuilder pb = new ProcessBuilder(rexx, processor.getAbsolutePath());
         pb.directory(processor.getParentFile());          // as Apache: the CGI program's directory
         Map<String, String> env = pb.environment();
@@ -226,6 +332,52 @@ public class RexxHTTPServlet extends HttpServlet {
                 proc.destroyForcibly();
             }
         }
+    }
+
+    /**
+     * run=instance: the same variables, the body and the response, but RexxHTTP
+     * runs in this thread's interpreter instance instead of a process.
+     */
+    private void serviceInInstance(HttpServletRequest req, HttpServletResponse resp, String docPath,
+            String tail, String docFile, String[] handler) throws ServletException, IOException {
+        Map<String, String> env = new java.util.LinkedHashMap<>();
+        buildEnvironment(req, docPath, tail, docFile, handler, env);
+        env.putAll(extraEnv);
+        StringBuilder vars = new StringBuilder();
+        for (Map.Entry<String, String> e : env.entrySet()) {
+            if (vars.length() > 0) {
+                vars.append('\0');
+            }
+            vars.append(e.getKey()).append('=').append(e.getValue());
+        }
+        Base64.Encoder b64 = Base64.getEncoder();
+        SimpleBindings bindings = new SimpleBindings();
+        bindings.put("rexxhttp.env", b64.encodeToString(vars.toString().getBytes(StandardCharsets.UTF_8)));
+        byte[] body = req.getInputStream().readAllBytes();
+        if (body.length > 0) {
+            bindings.put("rexxhttp.input", b64.encodeToString(body));
+        }
+        bindings.put("rexxhttp.processor", processor.getAbsolutePath());
+        bindings.put("rexxhttp.outfile", outFile.get().getAbsolutePath());
+        if (rexxPath != null) {
+            bindings.put("rexxhttp.rexxpath", rexxPath);
+        }
+        Object out;
+        try {
+            CompiledScript script = glue.get();
+            if (script == null) {
+                ScriptEngine engine = engines.getEngineByName("rexx");
+                script = ((Compilable) engine).compile(GLUE);
+                glue.set(script);
+            }
+            out = script.eval(bindings);
+        } catch (ScriptException e) {
+            log("RexxHTTPServlet: " + docPath + ": " + e.getMessage(), e);
+            resp.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "RexxHTTP could not run in this thread's interpreter instance");
+            return;
+        }
+        byte[] response = out == null ? new byte[0] : Base64.getDecoder().decode(out.toString());
+        sendResponse(req, resp, new ByteArrayInputStream(response));
     }
 
     /** The CGI variables, and RexxHTTP's neutral invocation contract. */

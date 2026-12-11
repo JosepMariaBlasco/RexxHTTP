@@ -18,14 +18,15 @@ CGI support is not enough.
 
 Written by Rony G. Flatscher with Claude (7 December 2026), and moved to the
 neutral contract, with a timeout, by Josep Maria Blasco with Claude (9
-December 2026). Apache License 2.0, as the rest of RexxHTTP.
+December 2026); `run=instance`, after Rony's idea, by Josep Maria Blasco with
+Claude (11 December 2026). Apache License 2.0, as the rest of RexxHTTP.
 
 What is here
 ------------
 
 | File | What it is |
 |---|---|
-| `src/org/rexxla/rexxhttp/RexxHTTPServlet.java` | The servlet. Mapped to `*.rxl` (and to the extensions that have a handler), it sets the neutral contract and the usual CGI variables, starts `rexx RexxHTTP.rex`, gives it the request's body on stdin, and sends the CGI headers (`Status:`, `Location:`, `Set-Cookie:`...) and the body to the client. The processor's stderr goes to Tomcat's log. A rexxlet that runs past the timeout is killed. |
+| `src/org/rexxla/rexxhttp/RexxHTTPServlet.java` | The servlet. Mapped to `*.rxl` (and to the extensions that have a handler), it sets the neutral contract and the usual CGI variables, starts `rexx RexxHTTP.rex`, gives it the request's body on stdin, and sends the CGI headers (`Status:`, `Location:`, `Set-Cookie:`...) and the body to the client. The processor's stderr goes to Tomcat's log. A rexxlet that runs past the timeout is killed. With `run=instance`, it runs the processor inside Tomcat instead, through BSF4ooRexx (below). |
 | `src/org/rexxla/rexxhttp/RexxHTTPTailFilter.java` | A filter, mapped to `/*`, for a rexxlet with a path after its name (`/report.rxl/2026/12`), which Tomcat's `*.rxl` mapping does not match. |
 | `web.xml` | A minimal `WEB-INF/web.xml`: the servlet on `*.rxl`, the filter, `index.rxl` as the welcome file. |
 | `build.rex` | Builds `out/rexxhttp-servlet.jar`, and, given a site, a web application. |
@@ -103,6 +104,7 @@ Init parameters of the servlet, in `WEB-INF/web.xml`; all are optional.
 | `handler.EXT` | `name /path/handler.rxl`: a rexxlet that serves every `*.EXT` file (Apache: `Action` plus `AddHandler`), as handler `name`. Map `*.EXT` to the servlet too | none |
 | `timeout` | Seconds a rexxlet may run before its process is killed (Apache's `Timeout`); `0`, no limit | `300` |
 | `env.NAME` | Another environment variable for the processor, e.g. `env.REXXHTTP_LOGERRORS` | none |
+| `run` | `process`: a `rexx` process for each request. `instance`: RexxHTTP runs inside Tomcat, through BSF4ooRexx (see below) | `process` |
 
 The filter has two of its own: `servlet`, the servlet's name in `web.xml`
 (default `RexxHTTP`), and `extensions`, the extensions that may have a path
@@ -116,3 +118,34 @@ libraries of another ooRexx, set `rexx` and `env.LD_LIBRARY_PATH` explicitly.
 
 Keep nothing secret outside `WEB-INF`: as under Apache, everything else is
 served.
+
+Inside Tomcat, with BSF4ooRexx (`run=instance`)
+-----------------------------------------------
+
+With `run` set to `instance`, the servlet does not start a process: it runs
+`RexxHTTP.rex` in an ooRexx interpreter instance of each of Tomcat's threads
+(one BSF4ooRexx script engine per thread, kept between requests), and hands it
+the request in the instance's `.local` (`rexxhttp.env`, `rexxhttp.input`; the
+manual, "In an Interpreter Instance of the Adapter's Own"). Everything that
+crosses between Java and Rexx goes in base64, so the bytes are the same as
+with a process. Needs BSF4ooRexx installed (its own installer) and its jar,
+`bsf4ooRexx-v850-<date>-bin.jar`, in Tomcat's `lib`; nothing else changes in
+the web application but the parameter.
+
+Measured (11 Dec 2026; Ubuntu 24.04, 2 cores, Tomcat 10.1.63, OpenJDK 21,
+BSF4ooRexx 850 of 4 Dec 2026, ooRexx main/trunk r13934; RexxHTTP for
+Education's site): its `install/tomcat/test-war.sh`, 14 of 14 with `run` at
+`process` and at `instance`; a 3000-byte binary body and a body of all 256
+byte values, exact both ways; 40 requests at once that each wait 1 s inside
+the rexxlet, all served in 1.6 s, each with its own argument and header, and
+100 at once without a mix; `ab -c 4` on a rexxlet that writes one line,
+about 128 requests per second with `process` and 235 to 280 with `instance`.
+
+What is different: the instances run at the same time, not in parallel (one
+process runs Rexx code one instance at a time); there is no `timeout` (a
+thread cannot be killed as a process is) and `rexx` does not apply;
+`REXX_PATH` is set in Tomcat's environment, where `::Requires` reads it, so it
+is shared by every application of that Tomcat that runs this way; and what a
+rexxlet keeps in `.environment` is shared by every request being served at
+the same time, while what it leaves in `.local` is there for the next request
+of that thread (the manual, "Where a Rexxlet Keeps Things").
