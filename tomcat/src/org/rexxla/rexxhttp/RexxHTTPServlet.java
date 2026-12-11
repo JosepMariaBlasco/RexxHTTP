@@ -31,13 +31,16 @@
  *              ooRexx interpreter instance for each of Tomcat's threads; the
  *              request goes to it in the instance's .local (rexxhttp.env,
  *              rexxhttp.input; the manual, "In an Interpreter Instance of the
- *              Adapter's Own"). rexx and timeout do not apply; REXX_PATH is
- *              set in Tomcat's own environment, where ::Requires reads it
+ *              Adapter's Own"), and puts back after each request the .local
+ *              the instance had before its first one. rexx and timeout do
+ *              not apply; REXX_PATH is set in Tomcat's own environment, where
+ *              ::Requires reads it
  *
  * Rony G. Flatscher, Claude, 2026-12-07. Apache License 2.0, as RexxHTTP.
  * 2026-12-09: RexxHTTP's neutral contract instead of Apache's REDIRECT_*
  * variables; the timeout.
- * 2026-12-11: run=instance, after Rony's idea (RexxHTTP since 11 Dec 2026).
+ * 2026-12-11: run=instance, after Rony's idea (RexxHTTP since 11 Dec 2026);
+ * .local put back after each request, as Rony asked.
  */
 package org.rexxla.rexxhttp;
 
@@ -114,11 +117,22 @@ public class RexxHTTPServlet extends HttpServlet {
     /**
      * What runs in the instance for each request: it fills .local~rexxhttp.env
      * and .local~rexxhttp.input from the bindings, sends .output to a file of
-     * the thread's own, calls RexxHTTP.rex and returns what it wrote. Everything crosses between
+     * the thread's own, calls RexxHTTP.rex, puts back the .local the instance
+     * had before its first request, and returns what it wrote. Everything crosses between
      * Java and Rexx in base64, so that every byte arrives as it was.
      */
     private static final String GLUE = """
         sc = Arg(Arg())~scriptContext
+        -- Each request starts from the .local this instance had before its
+        -- first request, and leaves it so (Rony, 11 Dec 2026): what a rexxlet
+        -- puts in .local is not seen by the next request of the thread. A
+        -- shallow copy: what a rexxlet changes inside an object that was
+        -- already in .local stays changed. .environment is the process's.
+        pristine = .local["REXXHTTP.PRISTINE"]
+        If pristine == .nil Then Do
+          pristine = .local~copy
+          .local["REXXHTTP.PRISTINE"] = pristine
+        End
         env = .Directory~new
         data = sc~getAttribute("rexxhttp.env")~decodeBase64
         Do While data \\== ""
@@ -144,8 +158,9 @@ public class RexxHTTPServlet extends HttpServlet {
         Finally
           .output~destination
           out~close
-          .local~remove("REXXHTTP.ENV")
-          .local~remove("REXXHTTP.INPUT")
+          .local~empty
+          .local~putAll(pristine)
+          .local["REXXHTTP.PRISTINE"] = pristine
         End
         written = CharIn(outFile, 1, Chars(outFile))
         Call Stream outFile, "C", "Close"

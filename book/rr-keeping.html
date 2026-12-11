@@ -19,17 +19,20 @@ server runs the processor:</div><div class="itemizedlist"><ul><li class="listite
 Under Apache's CGI, and under Tomcat's default, an instance serves one request
 and ends. Under Tomcat with <code class="literal">run</code> set to
 <code class="literal">instance</code>, an instance serves the requests of one thread, one
-after another, so what a rexxlet leaves in <code class="literal">.local</code> is still
-there for a later request: good for a cache, never for a request's
-data.</div></li><li class="listitem"><div class="para"><p></p><code class="literal">.environment</code> belongs to the process, and is
+after another, and the servlet puts back after each one the
+<code class="literal">.local</code> the instance had before the first: what a rexxlet adds
+to <code class="literal">.local</code>, or replaces there, is gone for the next request.
+It puts back the entries, not what they hold: what a rexxlet changes inside an
+object that was already in <code class="literal">.local</code> stays
+changed.</div></li><li class="listitem"><div class="para"><p></p><code class="literal">.environment</code> belongs to the process, and is
 shared by every instance in it. Under CGI that is one request; under mod_orx,
 the requests of one host process, one after another; under Tomcat with
 <code class="literal">run</code> set to <code class="literal">instance</code>, every request being
 served at the same time. A rexxlet that keeps something there shares it with
 all of them, while they run.</div></li></ul></div><div class="para"><p></p>So the rule that works everywhere is the first one: a request's data in
 the rexxlet's variables, in <code class="literal">.request</code> or in
-<code class="literal">.response</code>; in <code class="literal">.local</code> only what may be seen
-by a later request, and in <code class="literal">.environment</code> only what may be
+<code class="literal">.response</code>; nothing in <code class="literal">.local</code> that a later
+request should not see, and in <code class="literal">.environment</code> only what may be
 seen by every request.</div></div><div id="site_footer"></div><script type="text/javascript">
         $("#site_footer").load("/../footer.html");
     </script><ul class="docnav"><li class="previous"><a accesskey="p" href="rr-streaming.html"><strong>Prev</strong>4.5. A Note on Streaming and mod_deflate</a></li><li class="up"><a accesskey="u" href="#"><strong>Up</strong></a></li><li class="home"><a accesskey="h" href="index.html"><strong>Home</strong></a></li><li class="next"><a accesskey="n" href="clsref.html"><strong>Next</strong>Chapter 5. Class Reference</a></li></ul></body></html>

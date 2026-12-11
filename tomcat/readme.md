@@ -147,8 +147,16 @@ thread cannot be killed as a process is) and `rexx` does not apply;
 `REXX_PATH` is set in Tomcat's environment, where `::Requires` reads it, so it
 is shared by every application of that Tomcat that runs this way; and what a
 rexxlet keeps in `.environment` is shared by every request being served at
-the same time, while what it leaves in `.local` is there for the next request
-of that thread (the manual, "Where a Rexxlet Keeps Things").
+the same time (the manual, "Where a Rexxlet Keeps Things").
+
+After each request the servlet puts back the `.local` the instance had before
+its first one (Rony's idea, 11 Dec 2026), so a rexxlet does not see what an
+earlier one left there: 300 requests from 4 clients, each leaving an entry in
+`.local`, and none saw one. It puts back the entries (a shallow copy), not
+what is inside them. Measured on one thread, a one-line rexxlet: reusing the
+instance takes about 1.9 ms a request, with or without putting `.local` back;
+a new BSF4ooRexx engine (so a new instance) for each request, 15.4 ms; a
+`rexx` process, 11.2 ms. So the instance is kept.
 
 Why it is slower than mod_orx (measured, same machine): RexxHTTP itself takes
 about 1.3 ms a request in one instance (1.5 ms inside the JVM), and the glue

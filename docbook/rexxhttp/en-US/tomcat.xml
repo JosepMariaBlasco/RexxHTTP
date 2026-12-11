@@ -244,7 +244,8 @@ much as a CGI program does under Apache. With <literal>run</literal> set to
 <literal>instance</literal>, the servlet runs the processor inside Tomcat
 instead, through BSF4ooRexx, which lets Java use ooRexx: each of Tomcat's
 threads gets an ooRexx interpreter instance of its own, kept from one request
-to the next, and the request reaches the processor in that instance's
+to the next (creating one for each request, through BSF4ooRexx, cost more
+than starting a process), and the request reaches the processor in that instance's
 <literal>.local</literal>
 (<xref linkend="install-instance" xrefstyle="select:title"/>). Rexxlets are the
 same, and so is what the client receives, byte for byte.</para>
@@ -278,9 +279,11 @@ killed the way a process can, so a rexxlet that never ends keeps its thread.
 <listitem><para><literal>REXX_PATH</literal> is set in Tomcat's own
 environment, where <literal>::Requires</literal> reads it, so it is shared by
 every application in that Tomcat that runs this way.</para></listitem>
-<listitem><para>Everything a rexxlet keeps in <literal>.environment</literal> is
-shared by every request being served at the same time, and what it keeps in
-<literal>.local</literal> is still there for the next request of that thread
+<listitem><para>After each request, the servlet puts back the
+<literal>.local</literal> that the instance had before its first one, so a
+rexxlet does not see what an earlier one left there; but everything a rexxlet
+keeps in <literal>.environment</literal> is shared by every request being
+served at the same time
 (<xref linkend="rr-keeping" xrefstyle="select:title"/>). The same goes for the
 current directory and the environment of the process, which belong to Tomcat
 as a whole.</para></listitem>

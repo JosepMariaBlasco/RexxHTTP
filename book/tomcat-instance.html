@@ -16,7 +16,8 @@ much as a CGI program does under Apache. With <code class="literal">run</code> s
 <code class="literal">instance</code>, the servlet runs the processor inside Tomcat
 instead, through BSF4ooRexx, which lets Java use ooRexx: each of Tomcat's
 threads gets an ooRexx interpreter instance of its own, kept from one request
-to the next, and the request reaches the processor in that instance's
+to the next (creating one for each request, through BSF4ooRexx, cost more
+than starting a process), and the request reaches the processor in that instance's
 <code class="literal">.local</code>
 (<a class="xref" href="install-instance.html">In an Interpreter Instance of the Adapter's Own</a>). Rexxlets are the
 same, and so is what the client receives, byte for byte.</div><div class="para"><p></p>It needs BSF4ooRexx installed (its installer for the platform), and its
@@ -36,9 +37,11 @@ runs the Rexx code of a process one instance at a time.</div></li><li class="lis
 killed the way a process can, so a rexxlet that never ends keeps its thread.
 <code class="literal">rexx</code> does not apply either.</div></li><li class="listitem"><div class="para"><p></p><code class="literal">REXX_PATH</code> is set in Tomcat's own
 environment, where <code class="literal">::Requires</code> reads it, so it is shared by
-every application in that Tomcat that runs this way.</div></li><li class="listitem"><div class="para"><p></p>Everything a rexxlet keeps in <code class="literal">.environment</code> is
-shared by every request being served at the same time, and what it keeps in
-<code class="literal">.local</code> is still there for the next request of that thread
+every application in that Tomcat that runs this way.</div></li><li class="listitem"><div class="para"><p></p>After each request, the servlet puts back the
+<code class="literal">.local</code> that the instance had before its first one, so a
+rexxlet does not see what an earlier one left there; but everything a rexxlet
+keeps in <code class="literal">.environment</code> is shared by every request being
+served at the same time
 (<a class="xref" href="rr-keeping.html">Where a Rexxlet Keeps Things</a>). The same goes for the
 current directory and the environment of the process, which belong to Tomcat
 as a whole.</div></li></ul></div></div><div id="site_footer"></div><script type="text/javascript">

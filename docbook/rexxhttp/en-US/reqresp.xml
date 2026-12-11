@@ -248,9 +248,12 @@ server runs the processor:</para>
 Under Apache's CGI, and under Tomcat's default, an instance serves one request
 and ends. Under Tomcat with <literal>run</literal> set to
 <literal>instance</literal>, an instance serves the requests of one thread, one
-after another, so what a rexxlet leaves in <literal>.local</literal> is still
-there for a later request: good for a cache, never for a request's
-data.</para></listitem>
+after another, and the servlet puts back after each one the
+<literal>.local</literal> the instance had before the first: what a rexxlet adds
+to <literal>.local</literal>, or replaces there, is gone for the next request.
+It puts back the entries, not what they hold: what a rexxlet changes inside an
+object that was already in <literal>.local</literal> stays
+changed.</para></listitem>
 <listitem><para><literal>.environment</literal> belongs to the process, and is
 shared by every instance in it. Under CGI that is one request; under mod_orx,
 the requests of one host process, one after another; under Tomcat with
@@ -261,8 +264,8 @@ all of them, while they run.</para></listitem>
 
 <para>So the rule that works everywhere is the first one: a request's data in
 the rexxlet's variables, in <literal>.request</literal> or in
-<literal>.response</literal>; in <literal>.local</literal> only what may be seen
-by a later request, and in <literal>.environment</literal> only what may be
+<literal>.response</literal>; nothing in <literal>.local</literal> that a later
+request should not see, and in <literal>.environment</literal> only what may be
 seen by every request.</para>
 </section>
 </chapter>
