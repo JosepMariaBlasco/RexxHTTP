@@ -149,3 +149,20 @@ is shared by every application of that Tomcat that runs this way; and what a
 rexxlet keeps in `.environment` is shared by every request being served at
 the same time, while what it leaves in `.local` is there for the next request
 of that thread (the manual, "Where a Rexxlet Keeps Things").
+
+Why it is slower than mod_orx (measured, same machine): RexxHTTP itself takes
+about 1.3 ms a request in one instance (1.5 ms inside the JVM), and the glue
+between Java and Rexx about 0.5 ms more. But ooRexx runs the Rexx code of one
+process one instance at a time, so all of Tomcat gets one core for Rexx at
+most, where mod_orx spreads its requests over several `oorexx-host`
+processes, one lock each: under load a third of the CPU stayed idle. And
+handing the lock between instances can cost far more than the work: with two
+threads (Tomcat or not, Java or not), redirecting `.output` or reading a
+stream by name went from 0.2 ms to 4 or 5 ms, so two clients at once got some
+37 requests per second where one got 320.
+
+BSF4ooRexx 850 of 4 Dec 2026 fails now and then when several threads compile
+a script at once, each with its own engine (measured: a `ClassCastException`
+in `RexxScriptEngine.compile`; 50 first requests at once after a start all
+got a 500). The servlet compiles one thread at a time; it happens once per
+thread.

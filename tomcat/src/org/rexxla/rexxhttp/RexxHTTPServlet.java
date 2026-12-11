@@ -98,6 +98,8 @@ public class RexxHTTPServlet extends HttpServlet {
     private ScriptEngineManager engines;
     /** One BSF4ooRexx engine, so one interpreter instance, for each of Tomcat's threads. */
     private final ThreadLocal<CompiledScript> glue = new ThreadLocal<>();
+    /** Engines are created and the glue compiled one thread at a time (see serviceInInstance). */
+    private static final Object COMPILE_LOCK = new Object();
     /** Where each thread's instance has RexxHTTP write the response (a Stream). */
     private final ThreadLocal<File> outFile = ThreadLocal.withInitial(() -> {
         try {
@@ -366,8 +368,14 @@ public class RexxHTTPServlet extends HttpServlet {
         try {
             CompiledScript script = glue.get();
             if (script == null) {
-                ScriptEngine engine = engines.getEngineByName("rexx");
-                script = ((Compilable) engine).compile(GLUE);
+                // One thread at a time: BSF4ooRexx 850 (20261204) fails now and then
+                // when several threads compile at once, each with its own engine
+                // (measured: ClassCastException in RexxScriptEngine.compile). It
+                // happens once per thread, so the lock costs nothing afterwards.
+                synchronized (COMPILE_LOCK) {
+                    ScriptEngine engine = engines.getEngineByName("rexx");
+                    script = ((Compilable) engine).compile(GLUE);
+                }
                 glue.set(script);
             }
             out = script.eval(bindings);
