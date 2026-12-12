@@ -132,14 +132,15 @@ with a process. Needs BSF4ooRexx installed (its own installer) and its jar,
 `bsf4ooRexx-v850-<date>-bin.jar`, in Tomcat's `lib`; nothing else changes in
 the web application but the parameter.
 
-Measured (11 Dec 2026; Ubuntu 24.04, 2 cores, Tomcat 10.1.63, OpenJDK 21,
-BSF4ooRexx 850 of 4 Dec 2026, ooRexx main/trunk r13934; RexxHTTP for
+Measured (12 Dec 2026; Ubuntu 24.04, 2 cores, Tomcat 10.1.63, OpenJDK 21,
+BSF4ooRexx 850 of 4 Dec 2026, ooRexx main/trunk r13992; RexxHTTP for
 Education's site): its `install/tomcat/test-war.sh`, 14 of 14 with `run` at
 `process` and at `instance`; a 3000-byte binary body and a body of all 256
 byte values, exact both ways; 40 requests at once that each wait 1 s inside
-the rexxlet, all served in 1.6 s, each with its own argument and header, and
-100 at once without a mix; `ab -c 4` on a rexxlet that writes one line,
-about 128 requests per second with `process` and 235 to 280 with `instance`.
+the rexxlet, all served in 1.3 s, each with its own argument and header, and
+100 at once without a mix; `ab` on a rexxlet that writes one line, with
+`instance`, about 430 requests per second with 1 client, 570 with 2 or 4, 620
+with 8; with `process`, about 190 with 4.
 
 What is different: the instances run at the same time, not in parallel (one
 process runs Rexx code one instance at a time); there is no `timeout` (a
@@ -154,20 +155,16 @@ its first one (Rony's idea, 11 Dec 2026), so a rexxlet does not see what an
 earlier one left there: 300 requests from 4 clients, each leaving an entry in
 `.local`, and none saw one. It puts back the entries (a shallow copy), not
 what is inside them. Measured on one thread, a one-line rexxlet: reusing the
-instance takes about 1.9 ms a request, with or without putting `.local` back;
-a new BSF4ooRexx engine (so a new instance) for each request, 15.4 ms; a
-`rexx` process, 11.2 ms. So the instance is kept.
+instance takes about 1.5 ms a request, 1.6 ms putting `.local` back; a new
+BSF4ooRexx engine (so a new instance) for each request, 8.9 ms; a `rexx`
+process, 9.0 ms. So the instance is kept.
 
 Why it is slower than mod_orx (measured, same machine): RexxHTTP itself takes
-about 1.3 ms a request in one instance (1.5 ms inside the JVM), and the glue
-between Java and Rexx about 0.5 ms more. But ooRexx runs the Rexx code of one
+about 0.9 ms a request in one instance (1.0 ms inside the JVM), and the glue
+between Java and Rexx about 0.3 ms more. But ooRexx runs the Rexx code of one
 process one instance at a time, so all of Tomcat gets one core for Rexx at
 most, where mod_orx spreads its requests over several `oorexx-host`
-processes, one lock each: under load a third of the CPU stayed idle. And
-handing the lock between instances can cost far more than the work: with two
-threads (Tomcat or not, Java or not), redirecting `.output` or reading a
-stream by name went from 0.2 ms to 4 or 5 ms, so two clients at once got some
-37 requests per second where one got 320.
+processes, one lock each: with 4 clients, a third of the CPU stayed idle.
 
 BSF4ooRexx 850 of 4 Dec 2026 fails now and then when several threads compile
 a script at once, each with its own engine (measured: a `ClassCastException`
