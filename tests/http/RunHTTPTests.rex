@@ -40,16 +40,26 @@
 /* Date     Version Details                                                   */
 /* -------- ------- --------------------------------------------------------- */
 /* 20260611    1.0  First version                                             */
+/* 20261213    1.1  Not only Linux: any system with Debian's Apache layout   */
 /*                                                                            */
 /******************************************************************************/
 
   Parse Source . . myPath
   sep = .File~separator
 
+  -- What this runner uses is Debian's apache2: its layout (/etc/apache2,
+  -- /var/www/html), a2enconf & co., and apt-get to install it. So: Linux
+  -- (including WSL), or another system that has that layout, which
+  -- mod_orx's CI gives Homebrew's httpd on macOS.
   If .RexxInfo~platform \== "LINUX" Then Do
-    Say "ERROR: RunHTTPTests.rex requires Linux (including WSL)."
-    Say "Current platform:" .RexxInfo~platform
-    Return 1
+    Address System "command -v a2enconf >/dev/null 2>&1" -
+                   "&& test -d /etc/apache2/conf-available"
+    If RC \== 0 Then Do
+      Say "ERROR: RunHTTPTests.rex requires Linux (including WSL), or"
+      Say "Debian's Apache layout (/etc/apache2/conf-available, a2enconf)."
+      Say "Current platform:" .RexxInfo~platform
+      Return 1
+    End
   End
 
   -- myDir is tests/http/ ; project root is two levels up.
